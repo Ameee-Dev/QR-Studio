@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<title>离线二维码设计与管理工具</title>
+<style>:root{--bg:#f5f5f5;--panel:#fff;--fg:#171717;--muted:#666;--line:#dedede;--soft:#eee;--accent:#222;--accent-fg:#fff;--good:#16803d;--warn:#a15c00;--bad:#c0392b;color-scheme:light;background:var(--bg);color:var(--fg)}:root.dark{--bg:#080808;--panel:#151515;--fg:#f2f2f2;--muted:#aaa;--line:#343434;--soft:#242424;--accent:#eee;--accent-fg:#111;--good:#59ca7b;--warn:#f2bd64;--bad:#ff7668;color-scheme:dark} *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif} button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:9px 12px}button:hover{border-color:var(--fg)}button:disabled{opacity:.45;cursor:not-allowed} input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px;min-width:0}input[type=checkbox]{width:auto;vertical-align:middle}input[type=color]{height:38px;padding:3px}input[type=range]{padding:0;accent-color:var(--fg)}input[type=file]{padding:6px;font-size:12px}textarea{resize:vertical;min-height:80px} .topbar{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10} .brand{font-weight:750;font-size:17px;letter-spacing:.02em}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:400;letter-spacing:0} .tools{display:flex;align-items:center;gap:10px}#lang{position:relative;display:flex;padding:3px;border:1px solid var(--line);border-radius:999px}#lang i{position:absolute;top:3px;bottom:3px;left:3px;width:40px;border-radius:999px;background:var(--fg);transition:transform .45s cubic-bezier(.3,1.3,.5,1)}#lang button{position:relative;width:40px;height:28px;margin:0;padding:0;border:0;border-radius:999px;background:none;font:600 12px system-ui;color:var(--muted)}#lang button.on{color:var(--bg)} #theme{width:38px;height:38px;padding:8px;border:0;background:none;color:inherit;transition:transform .3s}#theme:hover{transform:rotate(18deg)}#theme svg{display:block;overflow:visible}.core,.cut,.rays{transition:.6s cubic-bezier(.4,0,.2,1)}.core,.rays{transform-origin:12px 12px}.cut{transform:translate(24px,-24px)}.dark .core{transform:scale(1.75)}.dark .cut{transform:translate(5px,-5px)}.dark .rays{transform:rotate(60deg) scale(.4);opacity:0}::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal} .layout{max-width:1600px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(270px,1fr) minmax(320px,1.05fr) minmax(285px,1fr);gap:16px;align-items:start}.column{display:grid;gap:14px;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0;box-shadow:0 2px 12px #00000008}.panel h2{font-size:15px;margin:0 0 12px;font-weight:720}.panel h3{font-size:13px;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.field{display:grid;gap:5px;margin:10px 0}.field>label,.label{font-weight:600;font-size:12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.range-row{display:grid;grid-template-columns:1fr 48px;gap:8px;align-items:center}.range-row output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.checkline{display:flex;align-items:center;gap:8px;margin:9px 0}.checkline label{font-size:12px}.actions{display:flex;flex-wrap:wrap;gap:7px}.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.danger{color:var(--bad)}.hint{padding:9px 10px;background:var(--soft);border-radius:8px;color:var(--muted);font-size:12px;margin-top:8px;white-space:pre-line}.section{border-top:1px solid var(--line);padding-top:11px;margin-top:11px}.section:first-of-type{border:0;padding:0;margin:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} #previewPanel{position:sticky;top:84px;text-align:center}.preview-wrap{min-height:310px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;padding:12px;background:repeating-conic-gradient(var(--soft) 0 25%,var(--panel) 0 50%) 0/18px 18px;overflow:hidden}#cv{display:block;max-width:100%;max-height:56vh;object-fit:contain;box-shadow:0 2px 14px #00000012}.status{margin-top:11px;text-align:left;font-size:12px;white-space:pre-line}.status.good{color:var(--good)}.status.warn{color:var(--warn)}.status.bad{color:var(--bad)}#sizeInfo{color:var(--muted);font-size:12px;margin:8px 0;text-align:left;word-break:break-word}.button-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.button-grid button{width:100%}details{border-top:1px solid var(--line);padding:10px 0}details>summary{font-weight:700;cursor:pointer;list-style-position:inside}details[open]>summary{margin-bottom:8px}.stop-row{display:grid;grid-template-columns:34px minmax(65px,1fr) 70px auto 34px;gap:6px;align-items:center;margin:6px 0}.stop-row input[type=color]{width:34px}.stop-row button{padding:5px}.list-item{padding:9px 0;border-top:1px solid var(--line);font-size:12px;overflow-wrap:anywhere}.list-item:first-child{border-top:0}.list-item .actions{margin-top:6px}.progress{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin:9px 0}.progress>i{display:block;height:100%;width:0;background:var(--fg);transition:width .15s}.video-wrap video{width:100%;border-radius:9px;background:#000;max-height:260px}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0} #printArea{display:none} @media(max-width:1050px){.layout{grid-template-columns:minmax(260px,1fr) minmax(300px,1fr)}#rightCol{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#previewPanel{position:static;grid-column:2;grid-row:1 / span 2}} @media(max-width:720px){.topbar{height:60px;padding:0 12px}.brand{font-size:14px}.brand small{display:none}.layout{display:flex;flex-direction:column;padding:10px;gap:10px}.column{width:100%}#previewPanel{order:-1;position:static;width:100%}.preview-wrap{min-height:240px}#cv{max-height:38vh}#rightCol{display:grid;grid-template-columns:1fr}#leftCol{display:grid;grid-template-columns:1fr} .tools{gap:5px}} @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}} @media print{body{background:#fff;color:#000}.topbar,.layout{display:none!important}#printArea{display:block!important;padding:12mm;text-align:center;color:#000}#printArea img{max-width:100%;max-height:245mm;object-fit:contain}#printArea h1{font-size:18pt}#printArea p{font-size:10pt;overflow-wrap:anywhere}}:root{--bg:#f4f4f2;--panel:#fff;--fg:#171717;--muted:#777;--line:#e5e5e1;--soft:#f0f0ed;--accent:#171717;--accent-fg:#fff;--good:#237a48;--warn:#916000;--bad:#b33a32;--focus:#8a8a83;color-scheme:light}:root.dark{--bg:#0a0a0a;--panel:#151515;--fg:#f4f4f1;--muted:#a4a49d;--line:#30302d;--soft:#20201e;--accent:#f0f0ec;--accent-fg:#111;--good:#66c58a;--warn:#f0c36a;--bad:#ff8075;--focus:#b6b6ae;color-scheme:dark} body{background:var(--bg);color:var(--fg);font:14px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.005em} .topbar{height:76px;padding:0 max(22px,calc((100vw - 1320px)/2));background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:blur(16px)} .brand{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:750;letter-spacing:-.035em}.brand-mark{width:34px;height:34px;border:1px solid var(--fg);border-radius:11px;display:grid;place-items:center;font-size:12px;letter-spacing:-.06em}.brand small{font-size:10px;color:var(--muted);font-weight:450;letter-spacing:.04em;margin-left:2px} .tools{gap:12px}#lang{border-color:var(--line);background:var(--panel)}#theme{border:1px solid var(--line);border-radius:50%;background:var(--panel)} .workspace-nav{max-width:1320px;margin:24px auto 25px;padding:4px;display:flex;gap:4px;width:max-content;max-width:calc(100% - 28px);background:var(--soft);border:1px solid var(--line);border-radius:999px} .workspace-nav button{border:0;background:transparent;border-radius:999px;padding:9px 21px;min-width:94px;font-size:13px;color:var(--muted);font-weight:620;transition:background .2s,color .2s,box-shadow .2s} .workspace-nav button:hover{border:0;color:var(--fg)}.workspace-nav button.is-active{background:var(--panel);color:var(--fg);box-shadow:0 1px 5px #00000012} .workspace-shell{max-width:1320px;margin:0 auto;padding:0 18px 60px}.workspace{display:none}.workspace.is-active{display:block} .studio-grid{display:grid;grid-template-columns:minmax(350px,.88fr) minmax(430px,1.12fr);gap:22px;align-items:start}.editor-column{display:grid;gap:15px;min-width:0}.preview-column{min-width:0;position:sticky;top:98px} .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:0 10px 36px #00000007}.panel h2{font-size:16px;line-height:1.3;margin:0 0 18px;font-weight:720;letter-spacing:-.025em} .content-panel{padding:25px}.content-panel #contentType{height:48px;font-size:15px;font-weight:600}.content-panel .field{margin:15px 0}.field>label,.label{font-size:12px;font-weight:650;color:var(--muted);letter-spacing:.015em}.field input,.field select,.field textarea{border-color:var(--line);border-radius:11px;background:var(--bg);padding:11px 12px}.field textarea{min-height:92px}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--focus);outline-offset:1px} #contentFields .field{margin:13px 0}.raw-details,.option-details{border-top:1px solid var(--line);padding:12px 0 0;margin-top:12px}.raw-details summary,.option-details summary,.more-actions summary,.advanced-drawer>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:650;padding:5px 0}.raw-details summary::-webkit-details-marker,.option-details summary::-webkit-details-marker,.more-actions summary::-webkit-details-marker,.advanced-drawer>summary::-webkit-details-marker{display:none}.raw-details summary:after,.option-details summary:after,.more-actions summary:after,.advanced-drawer>summary:after{content:'+';font-size:18px;font-weight:400;color:var(--muted)}.raw-details[open]>summary:after,.option-details[open]>summary:after,.more-actions[open]>summary:after,.advanced-drawer[open]>summary:after{content:'−'} .advanced-drawer{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:0 20px;box-shadow:0 7px 24px #00000005}.advanced-drawer>summary{padding:17px 2px;color:var(--fg);font-size:13px}.advanced-grid{border-top:1px solid var(--line);padding:18px 0 20px}.advanced-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.advanced-controls>.panel{padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}.advanced-controls .panel h2{font-size:14px;margin-bottom:12px}.advanced-controls details{border-top:1px solid var(--line);padding:12px 0}.advanced-controls details>summary{font-size:12px;font-weight:650;color:var(--muted)} #previewPanel{position:static;text-align:left;padding:24px;border-radius:22px}.preview-wrap{min-height:440px;border:1px solid var(--line);border-radius:17px;background:var(--panel);padding:22px;display:grid;place-items:center}.preview-wrap:before{content:'';position:absolute}.preview-wrap #cv{width:min(100%,440px);height:auto;max-height:min(58vh,520px);object-fit:contain;box-shadow:none;border-radius:0} #sizeInfo{font-size:11px;color:var(--muted);margin:12px 0 0;text-align:left}.status{font-size:12px;padding:11px 13px;background:var(--soft);border-radius:11px;margin-top:13px;line-height:1.55}#status.good{color:var(--good)}#status.warn{color:var(--warn)}#status.bad{color:var(--bad)} .export-primary{display:grid;grid-template-columns:1.3fr 1fr;gap:9px;margin-top:18px}.export-primary button{height:47px;border-radius:12px;font-weight:700}.export-primary .primary{background:var(--accent);color:var(--accent-fg)}.more-actions{margin-top:9px;border-top:1px solid var(--line);padding-top:7px}.compact-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 0}.compact-actions button{padding:9px 8px;font-size:12px}.button-grid{gap:8px} .task-view{max-width:850px;margin:0 auto}.task-view>.panel{padding:26px}.page-intro{margin:8px 0 22px}.page-intro h1{font-size:27px;letter-spacing:-.05em;margin:0;font-weight:760}.page-intro p{margin:5px 0 0;color:var(--muted);font-size:13px} #view-batch textarea{min-height:160px}#view-batch .row{max-width:420px}#batchGo{min-width:190px}#view-scan #scanResult{min-height:76px;padding:15px}#view-scan .video-wrap{margin:12px 0}#view-library #presetName{max-width:460px}#view-library .section{margin-top:22px} button{border-radius:11px;padding:10px 14px;font-weight:580;transition:transform .15s,border-color .15s,background .15s}button:hover{border-color:var(--focus);transform:translateY(-1px)}button.primary:hover{transform:translateY(-1px)}input,select,textarea{border-radius:11px}details{border-color:var(--line)}.hint{background:var(--soft);border-radius:11px;padding:12px 13px;color:var(--muted);font-size:12px}.list-item{padding:12px 0;border-color:var(--line)} @media(max-width:950px){.studio-grid{grid-template-columns:minmax(290px,.92fr) minmax(320px,1.08fr);gap:14px}.advanced-controls{grid-template-columns:1fr}.preview-column{top:88px}.preview-wrap{min-height:340px}} @media(max-width:720px){.topbar{height:64px;padding:0 14px}.brand{font-size:15px;gap:8px}.brand-mark{width:30px;height:30px;border-radius:9px}.brand small{display:none}.tools{gap:7px}.workspace-nav{margin:14px auto 18px;width:calc(100% - 24px);max-width:none;justify-content:space-between}.workspace-nav button{flex:1;min-width:0;padding:9px 8px;font-size:12px}.workspace-shell{padding:0 12px 38px}.studio-grid{display:flex;flex-direction:column;gap:13px}.preview-column{position:static;width:100%;order:-1}.editor-column{width:100%}#previewPanel{padding:16px}.preview-wrap{min-height:245px;padding:12px}.preview-wrap #cv{max-height:34vh;width:min(100%,310px)}.content-panel{padding:18px}.advanced-drawer{padding:0 16px}.advanced-grid{padding-top:15px}.advanced-controls{grid-template-columns:1fr;gap:12px}.task-view>.panel{padding:18px}.page-intro{margin:5px 3px 15px}.page-intro h1{font-size:23px}.export-primary{grid-template-columns:1.2fr 1fr}} @media(prefers-reduced-motion:reduce){.workspace-nav button,button{transition:none}} @media print{.workspace-nav,.topbar{display:none!important}.workspace-shell{display:none!important}}</style>
+</head>
+<body>
+<header class="topbar">
+<div class="brand"><span class="brand-mark">QR</span><span data-i="title">QR Studio</span><small data-i="subtitle">本地制作 · 不上传内容</small></div>
+<div class="tools">
+<div aria-label="Language" id="lang" role="group"><i></i><button class="on" data-l="0">中</button><button data-l="2">日</button><button data-l="1">EN</button></div>
+<button aria-label="切换黑白" id="theme" title="切换黑白"><svg height="22" viewbox="0 0 24 24" width="22"><mask height="24" id="theme-mask" maskunits="userSpaceOnUse" width="24" x="0" y="0"><rect fill="#fff" height="24" width="24"></rect><circle class="cut" cx="12" cy="12" r="8"></circle></mask><g mask="url(#theme-mask)"><circle class="core" cx="12" cy="12" fill="currentColor" r="5"></circle></g><path class="rays" d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path></svg></button>
+</div>
+</header><nav aria-label="工作区" class="workspace-nav">
+<button class="is-active" data-i="navCreate" data-view="create" type="button">制作</button>
+<button data-i="navBatch" data-view="batch" type="button">批量</button>
+<button data-i="navScan" data-view="scan" type="button">扫码</button>
+<button data-i="navLibrary" data-view="library" type="button">我的方案</button>
+</nav>
+<main class="workspace-shell"><section class="workspace is-active" id="view-create"><div class="studio-grid"><div class="editor-column"><section class="panel content-panel">
+<h2 data-i="contentTitle">一、内容</h2>
+<div class="field"><label data-i="contentType" for="contentType">内容类型</label><select id="contentType"><option data-i="url" value="url">URL</option><option data-i="textType" value="text">Text</option><option data-i="wifi" value="wifi">Wi-Fi</option><option data-i="vcard" value="vcard">vCard</option><option data-i="email" value="email">Email</option><option data-i="phone" value="phone">Phone</option><option data-i="sms" value="sms">SMS</option><option data-i="location" value="location">Location</option><option data-i="event" value="event">Event</option><option data-i="whatsapp" value="whatsapp">WhatsApp</option><option data-i="custom" value="custom">Custom</option></select></div>
+<div id="contentFields"></div><details class="raw-details" id="rawDetails"><summary data-i="rawDataSummary">查看原始内容</summary><div class="field"><label data-i="rawData" for="text">最终编码内容（可核对）</label><textarea id="text" rows="4">https://ameee-dev.github.io</textarea><div class="small" data-i="rawHint">结构化类型自动生成；Custom 可直接编辑。</div></div></details><details class="raw-details option-details"><summary data-i="qrSettings">二维码设置</summary><div class="row"><div class="field"><label data-i="ec" for="ec">纠错等级</label><select id="ec"><option value="L">L</option><option selected="" value="M">M</option><option value="Q">Q</option><option value="H">H</option></select></div><div class="field"><label data-i="quiet" for="quiet">静区（模块）</label><input id="quiet" max="16" min="4" type="number" value="4"/></div></div></details>
+<div class="small" id="capacityInfo"></div>
+</section><details class="advanced-drawer"><summary data-i="advancedSettings">外观与导出设置</summary><div class="advanced-grid"><div class="column advanced-controls" id="rightCol">
+<section class="panel">
+<h2 data-i="designTitle">设计自由度</h2>
+<details><summary data-i="moduleTitle">码点与定位图案</summary>
+<div class="field"><label data-i="dotStyle" for="dot">码点形状</label><select id="dot"><option data-i="square" value="square">Square</option><option data-i="round" value="round">Rounded</option><option data-i="circle" value="circle">Circle</option><option data-i="diamond" value="diamond">Diamond</option><option data-i="hex" value="hex">Hexagon</option><option data-i="drop" value="drop">Droplet</option></select></div>
+<div class="field"><label data-i="dotScale" for="dotScale">码点尺寸比例</label><div class="range-row"><input id="dotScale" max="100" min="55" type="range" value="92"/><output>92%</output></div></div>
+<div class="field"><label data-i="finderStyle" for="eye">定位图案</label><select id="eye"><option data-i="square" value="square">Square</option><option data-i="round" value="round">Rounded</option><option value="circle">Circular</option></select></div>
+<div class="field"><label data-i="finderColor" for="ce">定位图案颜色</label><input id="ce" type="color" value="#000000"/></div>
+<div class="checkline"><input id="eyeGrad" type="checkbox"/><label data-i="finderGradient" for="eyeGrad">定位图案跟随渐变</label></div>
+</details>
+<details><summary data-i="colorTitle">颜色与渐变</summary>
+<div class="field"><label data-i="gradientType" for="gtype">渐变类型</label><select id="gtype"><option data-i="solid" value="solid">Solid</option><option data-i="linear" value="linear">Linear</option><option data-i="radial" value="radial">Radial</option><option data-i="conic" value="conic">Conic</option><option data-i="stripe" value="stripe">Stripe</option></select></div>
+<div id="stops"></div><button data-i="addStop" id="addStop">添加色标</button>
+<div class="field"><label data-i="gradientAngle" for="angle">渐变角度</label><div class="range-row"><input id="angle" max="360" min="0" type="range" value="45"/><output>45°</output></div></div>
+<div class="field"><label data-i="gradientRepeat" for="gradientRepeat">重复次数</label><input id="gradientRepeat" max="8" min="1" type="number" value="1"/></div>
+<div class="field"><label data-i="foregroundOpacity" for="opacity">前景透明度</label><div class="range-row"><input id="opacity" max="100" min="30" type="range" value="100"/><output>100%</output></div></div>
+</details>
+<details><summary data-i="imageTitle">图片纹理</summary>
+<div class="field"><label data-i="dotImage" for="dotFile">码点图片</label><input accept="image/png,image/jpeg,image/webp" id="dotFile" type="file"/></div>
+<div class="field"><label data-i="imageMode" for="dotMode">码点图片模式</label><select id="dotMode"><option data-i="textureFill" value="fill">纹理填充</option><option data-i="stamp" value="stamp">整图替换（高风险）</option></select></div>
+<div class="field"><label data-i="eyeImage" for="eyeFile">定位图案图片</label><input accept="image/png,image/jpeg,image/webp" id="eyeFile" type="file"/></div>
+<div class="field"><label data-i="imageMode" for="eyeMode">定位图案图片模式</label><select id="eyeMode"><option data-i="textureFill" value="fill">纹理填充</option><option data-i="stamp" value="stamp">整图替换（高风险）</option></select></div>
+<div class="field"><label data-i="textureDark" for="dark">纹理加深</label><div class="range-row"><input id="dark" max="80" min="0" type="range" value="30"/><output>30%</output></div></div>
+<div class="checkline"><input id="dotCut" type="checkbox"/><label data-i="removeBg" for="dotCut">抠除码点图片背景</label></div>
+<div class="checkline"><input id="eyeCut" type="checkbox"/><label data-i="removeBgEye" for="eyeCut">抠除定位图片背景</label></div>
+<div class="field"><label data-i="cutTolerance" for="tol">抠图容差</label><div class="range-row"><input id="tol" max="150" min="5" type="range" value="40"/><output>40</output></div></div>
+<button data-i="removeImages" id="removeImages">移除纹理图片</button>
+</details>
+<details><summary data-i="backgroundTitle">背景</summary>
+<div class="field"><label data-i="backgroundColor" for="bg">背景颜色</label><input id="bg" type="color" value="#ffffff"/></div>
+<div class="checkline"><input id="clear" type="checkbox"/><label data-i="transparent" for="clear">透明背景</label></div>
+<div class="field"><label data-i="backgroundImage" for="bgFile">背景图片</label><input accept="image/png,image/jpeg,image/webp" id="bgFile" type="file"/></div>
+<div class="field"><label data-i="backgroundOpacity" for="bgAlpha">背景图片浓度</label><div class="range-row"><input id="bgAlpha" max="100" min="0" type="range" value="25"/><output>25%</output></div></div>
+<div class="checkline"><input id="bgCut" type="checkbox"/><label data-i="removeBg" for="bgCut">抠除背景图片背景</label></div>
+<button data-i="removeBgImage" id="removeBgImage">移除背景图片</button>
+</details>
+<details><summary data-i="logoTitle">Logo 与中心图片</summary>
+<div class="field"><label data-i="logoImage" for="logoFile">Logo 图片</label><input accept="image/png,image/jpeg,image/webp" id="logoFile" type="file"/></div><div class="checkline"><input id="logoCut" type="checkbox"/><label data-i="removeBgLogo" for="logoCut">抠除 Logo 图片背景</label></div>
+<div class="field"><label data-i="logoSize" for="ls">Logo 大小</label><div class="range-row"><input id="ls" max="28" min="8" type="range" value="18"/><output>18%</output></div></div>
+<div class="row"><div class="field"><label data-i="logoX" for="logoX">水平偏移</label><input id="logoX" max="20" min="-20" type="number" value="0"/></div><div class="field"><label data-i="logoY" for="logoY">垂直偏移</label><input id="logoY" max="20" min="-20" type="number" value="0"/></div></div>
+<div class="field"><label data-i="logoAngle" for="logoAngle">旋转角度</label><div class="range-row"><input id="logoAngle" max="180" min="-180" type="range" value="0"/><output>0°</output></div></div>
+<div class="field"><label data-i="logoShape" for="shape">裁剪形状</label><select id="shape"><option data-i="round" value="round">Rounded</option><option data-i="circle" value="circle">Circle</option><option value="rect">Rectangle</option></select></div>
+<div class="checkline"><input checked="" id="logoPlate" type="checkbox"/><label data-i="logoPlate" for="logoPlate">Logo 背景底板</label></div>
+<div class="row"><div class="field"><label data-i="logoBg" for="logoBg">底板颜色</label><input id="logoBg" type="color" value="#ffffff"/></div><div class="field"><label data-i="logoBorder" for="logoBorder">边框颜色</label><input id="logoBorder" type="color" value="#dddddd"/></div></div>
+<button data-i="removeLogo" id="removeLogo">移除 Logo</button>
+</details>
+</section>
+<section class="panel">
+<h2 data-i="outputTitle">输出与排版</h2>
+<div class="row"><div class="field"><label data-i="width" for="outW">宽度 px</label><input id="outW" max="4096" min="128" step="1" type="number" value="1024"/></div><div class="field"><label data-i="height" for="outH">高度 px</label><input id="outH" max="4096" min="128" step="1" type="number" value="1024"/></div></div>
+<div class="field"><label data-i="filename" for="filename">文件名（不含扩展名）</label><input id="filename" value="qrcode"/></div>
+<div class="hint" data-i="exportHint">JPG 不支持透明背景；SVG 的二维码模块为矢量，导入的图片纹理仍属于栅格图像。打印功能可在系统对话框中另存为 PDF。</div>
+<div class="actions"><button data-i="random" id="randomDesign">随机安全设计</button><button data-i="resetDesign" id="resetDesign">重置设计</button></div>
+</section>
+</div></div></details></div><aside class="preview-column"><section class="panel" id="previewPanel">
+<h2 data-i="previewTitle">实时预览</h2>
+<div class="preview-wrap"><canvas height="640" id="cv" width="640"></canvas></div>
+<div id="sizeInfo"></div><div class="status" data-i="initialStatus" id="status">输入内容后生成二维码。扫码验证能力取决于当前浏览器。</div>
+<div class="export-primary">
+<button class="primary" data-i="downloadPNG" id="savePng">下载 PNG</button>
+<button data-i="exportSVG" id="saveSvg">导出 SVG</button>
+</div>
+<details class="more-actions">
+<summary data-i="moreActions">更多操作</summary>
+<div class="button-grid compact-actions">
+<button id="saveJpg">JPG</button><button id="saveWebp">WebP</button>
+<button data-i="copyImage" id="copyImage">复制图片</button><button data-i="copyText" id="copyText">复制内容</button>
+<button data-i="printOne" id="printOne">打印 / PDF</button><button data-i="verify" id="verify">重新检查</button>
+</div>
+</details>
+</section></aside></div></section><section class="workspace task-view" id="view-batch"><div class="page-intro"><h1 data-i="batchPageTitle">批量制作</h1><p data-i="batchPageDesc">一次生成多张二维码，并打包保存。</p></div><section class="panel">
+<h2 data-i="batchTitle">批量生成</h2>
+<div class="field"><label data-i="importTextCsv" for="batchFile">导入 TXT / CSV</label><input accept=".txt,.csv,text/plain,text/csv" id="batchFile" type="file"/></div>
+<div class="field"><label data-i="batchRows" for="batchInput">每行一条内容（CSV 默认取第一列）</label><textarea id="batchInput" placeholder="https://example.com
+hello world" rows="5"></textarea></div>
+<div class="field"><label data-i="batchFormat" for="batchFormat">批量导出格式</label><select id="batchFormat"><option value="png">PNG</option><option value="svg">SVG</option></select></div><div class="row"><button class="primary" data-i="batchGo" id="batchGo">生成并打包 ZIP</button><button data-i="cancel" disabled="" id="batchCancel">取消</button></div>
+<div class="progress"><i id="batchProgress"></i></div><div class="small" id="batchStatus"></div><div id="batchResults"></div>
+<button data-i="printBatch" disabled="" id="printBatch">批量排版打印</button>
+</section></section><section class="workspace task-view" id="view-scan"><div class="page-intro"><h1 data-i="scanPageTitle">扫描二维码</h1><p data-i="scanPageDesc">上传图片或使用摄像头读取内容。</p></div><section class="panel">
+<h2 data-i="scanTitle">二维码扫描与解析</h2>
+<div class="field"><label data-i="scanImage" for="scanFile">上传二维码图片</label><input accept="image/png,image/jpeg,image/webp,image/bmp" id="scanFile" type="file"/></div>
+<button data-i="cameraStart" id="startCamera">启动摄像头扫描</button><button data-i="cameraStop" disabled="" id="stopCamera">停止摄像头</button>
+<div class="video-wrap"><video hidden="" id="video" muted="" playsinline=""></video></div>
+<div class="hint" data-i="scanHint" id="scanResult">扫描结果只显示，不会自动打开链接或执行内容。</div>
+<button data-i="copyResult" disabled="" id="copyScan">复制识别结果</button>
+</section></section><section class="workspace task-view" id="view-library"><div class="page-intro"><h1 data-i="libraryPageTitle">我的方案</h1><p data-i="libraryPageDesc">保存常用样式，或找回最近制作过的内容。</p></div><section class="panel">
+<h2 data-i="manageTitle">配置与历史</h2>
+<div class="field"><label data-i="presetName" for="presetName">配置名称</label><input id="presetName" placeholder="My style"/></div>
+<div class="actions"><button data-i="savePreset" id="savePreset">保存预设</button><button data-i="exportConfig" id="exportConfig">导出 JSON</button><button data-i="importConfig" id="importConfigBtn">导入 JSON</button><button data-i="reset" id="reset">恢复默认</button><input accept="application/json,.json" hidden="" id="configFile" type="file"/></div>
+<div id="presetList"></div>
+<div class="section"><h3 data-i="historyTitle">最近生成</h3><p class="small" data-i="historyNote"></p><input id="historySearch" placeholder="搜索历史"/><div id="historyList"></div><button class="danger" data-i="clearHistory" id="clearHistory">清空历史</button></div>
+</section></section></main>
+<div id="printArea"></div>
+<script>
+/* QRCode for JavaScript (c) 2009 Kazuhiko Arase, MIT License: http://www.opensource.org/licenses/mit-license.php */
+const M={},C={};
+const require=n=>{n=n.replace('./','');if(!C[n]){const m={exports:{}};M[n](m);C[n]=m.exports}return C[n]};
+M['QR8bitByte']=module=>{
+var QRMode = require('./QRMode');
+function QR8bitByte(data) {
+this.mode = QRMode.MODE_8BIT_BYTE;
+this.data = data;
+}
+QR8bitByte.prototype = {
+getLength : function() {
+return this.data.length;
+},
+write : function(buffer) {
+for (var i = 0; i < this.data.length; i++) {
+buffer.put(this.data.charCodeAt(i), 8);
+}
+}
+};
+module.exports = QR8bitByte;
+};
+M['QRBitBuffer']=module=>{
+function QRBitBuffer() {
+this.buffer = [];
+this.length = 0;
+}
+QRBitBuffer.prototype = {
+get : function(index) {
+var bufIndex = Math.floor(index / 8);
+return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+},
+put : function(num, length) {
+for (var i = 0; i < length; i++) {
+this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+}
+},
+getLengthInBits : function() {
+return this.length;
+},
+putBit : function(bit) {
+var bufIndex = Math.floor(this.length / 8);
+if (this.buffer.length <= bufIndex) {
+this.buffer.push(0);
+}
+if (bit) {
+this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+}
+this.length++;
+}
+};
+module.exports = QRBitBuffer;
+};
+M['QRErrorCorrectLevel']=module=>{
+module.exports = {
+L : 1,
+M : 0,
+Q : 3,
+H : 2
+};
+};
+M['QRMaskPattern']=module=>{
+module.exports = {
+PATTERN000 : 0,
+PATTERN001 : 1,
+PATTERN010 : 2,
+PATTERN011 : 3,
+PATTERN100 : 4,
+PATTERN101 : 5,
+PATTERN110 : 6,
+PATTERN111 : 7
+};
+};
+M['QRMath']=module=>{
+var QRMath = {
+glog : function(n) {
+if (n < 1) {
+throw new Error("glog(" + n + ")");
+}
+return QRMath.LOG_TABLE[n];
+},
+gexp : function(n) {
+while (n < 0) {
+n += 255;
+}
+while (n >= 256) {
+n -= 255;
+}
+return QRMath.EXP_TABLE[n];
+},
+EXP_TABLE : new Array(256),
+LOG_TABLE : new Array(256)
+};
+for (var i = 0; i < 8; i++) {
+QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+^ QRMath.EXP_TABLE[i - 5]
+^ QRMath.EXP_TABLE[i - 6]
+^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+module.exports = QRMath;
+};
+M['QRMode']=module=>{
+module.exports = {
+MODE_NUMBER :       1 << 0,
+MODE_ALPHA_NUM :    1 << 1,
+MODE_8BIT_BYTE :    1 << 2,
+MODE_KANJI :        1 << 3
+};
+};
+M['QRPolynomial']=module=>{
+var QRMath = require('./QRMath');
+function QRPolynomial(num, shift) {
+if (num.length === undefined) {
+throw new Error(num.length + "/" + shift);
+}
+var offset = 0;
+while (offset < num.length && num[offset] === 0) {
+offset++;
+}
+this.num = new Array(num.length - offset + shift);
+for (var i = 0; i < num.length - offset; i++) {
+this.num[i] = num[i + offset];
+}
+}
+QRPolynomial.prototype = {
+get : function(index) {
+return this.num[index];
+},
+getLength : function() {
+return this.num.length;
+},
+multiply : function(e) {
+var num = new Array(this.getLength() + e.getLength() - 1);
+for (var i = 0; i < this.getLength(); i++) {
+for (var j = 0; j < e.getLength(); j++) {
+num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+}
+}
+return new QRPolynomial(num, 0);
+},
+mod : function(e) {
+if (this.getLength() - e.getLength() < 0) {
+return this;
+}
+var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+var num = new Array(this.getLength() );
+for (var i = 0; i < this.getLength(); i++) {
+num[i] = this.get(i);
+}
+for (var x = 0; x < e.getLength(); x++) {
+num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+}
+return new QRPolynomial(num, 0).mod(e);
+}
+};
+module.exports = QRPolynomial;
+};
+M['QRRSBlock']=module=>{
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+function QRRSBlock(totalCount, dataCount) {
+this.totalCount = totalCount;
+this.dataCount  = dataCount;
+}
+QRRSBlock.RS_BLOCK_TABLE = [
+[1, 26, 19],
+[1, 26, 16],
+[1, 26, 13],
+[1, 26, 9],
+[1, 44, 34],
+[1, 44, 28],
+[1, 44, 22],
+[1, 44, 16],
+[1, 70, 55],
+[1, 70, 44],
+[2, 35, 17],
+[2, 35, 13],
+[1, 100, 80],
+[2, 50, 32],
+[2, 50, 24],
+[4, 25, 9],
+[1, 134, 108],
+[2, 67, 43],
+[2, 33, 15, 2, 34, 16],
+[2, 33, 11, 2, 34, 12],
+[2, 86, 68],
+[4, 43, 27],
+[4, 43, 19],
+[4, 43, 15],
+[2, 98, 78],
+[4, 49, 31],
+[2, 32, 14, 4, 33, 15],
+[4, 39, 13, 1, 40, 14],
+[2, 121, 97],
+[2, 60, 38, 2, 61, 39],
+[4, 40, 18, 2, 41, 19],
+[4, 40, 14, 2, 41, 15],
+[2, 146, 116],
+[3, 58, 36, 2, 59, 37],
+[4, 36, 16, 4, 37, 17],
+[4, 36, 12, 4, 37, 13],
+[2, 86, 68, 2, 87, 69],
+[4, 69, 43, 1, 70, 44],
+[6, 43, 19, 2, 44, 20],
+[6, 43, 15, 2, 44, 16],
+[4, 101, 81],
+[1, 80, 50, 4, 81, 51],
+[4, 50, 22, 4, 51, 23],
+[3, 36, 12, 8, 37, 13],
+[2, 116, 92, 2, 117, 93],
+[6, 58, 36, 2, 59, 37],
+[4, 46, 20, 6, 47, 21],
+[7, 42, 14, 4, 43, 15],
+[4, 133, 107],
+[8, 59, 37, 1, 60, 38],
+[8, 44, 20, 4, 45, 21],
+[12, 33, 11, 4, 34, 12],
+[3, 145, 115, 1, 146, 116],
+[4, 64, 40, 5, 65, 41],
+[11, 36, 16, 5, 37, 17],
+[11, 36, 12, 5, 37, 13],
+[5, 109, 87, 1, 110, 88],
+[5, 65, 41, 5, 66, 42],
+[5, 54, 24, 7, 55, 25],
+[11, 36, 12],
+[5, 122, 98, 1, 123, 99],
+[7, 73, 45, 3, 74, 46],
+[15, 43, 19, 2, 44, 20],
+[3, 45, 15, 13, 46, 16],
+[1, 135, 107, 5, 136, 108],
+[10, 74, 46, 1, 75, 47],
+[1, 50, 22, 15, 51, 23],
+[2, 42, 14, 17, 43, 15],
+[5, 150, 120, 1, 151, 121],
+[9, 69, 43, 4, 70, 44],
+[17, 50, 22, 1, 51, 23],
+[2, 42, 14, 19, 43, 15],
+[3, 141, 113, 4, 142, 114],
+[3, 70, 44, 11, 71, 45],
+[17, 47, 21, 4, 48, 22],
+[9, 39, 13, 16, 40, 14],
+[3, 135, 107, 5, 136, 108],
+[3, 67, 41, 13, 68, 42],
+[15, 54, 24, 5, 55, 25],
+[15, 43, 15, 10, 44, 16],
+[4, 144, 116, 4, 145, 117],
+[17, 68, 42],
+[17, 50, 22, 6, 51, 23],
+[19, 46, 16, 6, 47, 17],
+[2, 139, 111, 7, 140, 112],
+[17, 74, 46],
+[7, 54, 24, 16, 55, 25],
+[34, 37, 13],
+[4, 151, 121, 5, 152, 122],
+[4, 75, 47, 14, 76, 48],
+[11, 54, 24, 14, 55, 25],
+[16, 45, 15, 14, 46, 16],
+[6, 147, 117, 4, 148, 118],
+[6, 73, 45, 14, 74, 46],
+[11, 54, 24, 16, 55, 25],
+[30, 46, 16, 2, 47, 17],
+[8, 132, 106, 4, 133, 107],
+[8, 75, 47, 13, 76, 48],
+[7, 54, 24, 22, 55, 25],
+[22, 45, 15, 13, 46, 16],
+[10, 142, 114, 2, 143, 115],
+[19, 74, 46, 4, 75, 47],
+[28, 50, 22, 6, 51, 23],
+[33, 46, 16, 4, 47, 17],
+[8, 152, 122, 4, 153, 123],
+[22, 73, 45, 3, 74, 46],
+[8, 53, 23, 26, 54, 24],
+[12, 45, 15, 28, 46, 16],
+[3, 147, 117, 10, 148, 118],
+[3, 73, 45, 23, 74, 46],
+[4, 54, 24, 31, 55, 25],
+[11, 45, 15, 31, 46, 16],
+[7, 146, 116, 7, 147, 117],
+[21, 73, 45, 7, 74, 46],
+[1, 53, 23, 37, 54, 24],
+[19, 45, 15, 26, 46, 16],
+[5, 145, 115, 10, 146, 116],
+[19, 75, 47, 10, 76, 48],
+[15, 54, 24, 25, 55, 25],
+[23, 45, 15, 25, 46, 16],
+[13, 145, 115, 3, 146, 116],
+[2, 74, 46, 29, 75, 47],
+[42, 54, 24, 1, 55, 25],
+[23, 45, 15, 28, 46, 16],
+[17, 145, 115],
+[10, 74, 46, 23, 75, 47],
+[10, 54, 24, 35, 55, 25],
+[19, 45, 15, 35, 46, 16],
+[17, 145, 115, 1, 146, 116],
+[14, 74, 46, 21, 75, 47],
+[29, 54, 24, 19, 55, 25],
+[11, 45, 15, 46, 46, 16],
+[13, 145, 115, 6, 146, 116],
+[14, 74, 46, 23, 75, 47],
+[44, 54, 24, 7, 55, 25],
+[59, 46, 16, 1, 47, 17],
+[12, 151, 121, 7, 152, 122],
+[12, 75, 47, 26, 76, 48],
+[39, 54, 24, 14, 55, 25],
+[22, 45, 15, 41, 46, 16],
+[6, 151, 121, 14, 152, 122],
+[6, 75, 47, 34, 76, 48],
+[46, 54, 24, 10, 55, 25],
+[2, 45, 15, 64, 46, 16],
+[17, 152, 122, 4, 153, 123],
+[29, 74, 46, 14, 75, 47],
+[49, 54, 24, 10, 55, 25],
+[24, 45, 15, 46, 46, 16],
+[4, 152, 122, 18, 153, 123],
+[13, 74, 46, 32, 75, 47],
+[48, 54, 24, 14, 55, 25],
+[42, 45, 15, 32, 46, 16],
+[20, 147, 117, 4, 148, 118],
+[40, 75, 47, 7, 76, 48],
+[43, 54, 24, 22, 55, 25],
+[10, 45, 15, 67, 46, 16],
+[19, 148, 118, 6, 149, 119],
+[18, 75, 47, 31, 76, 48],
+[34, 54, 24, 34, 55, 25],
+[20, 45, 15, 61, 46, 16]
+];
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+if (rsBlock === undefined) {
+throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+}
+var length = rsBlock.length / 3;
+var list = [];
+for (var i = 0; i < length; i++) {
+var count = rsBlock[i * 3 + 0];
+var totalCount = rsBlock[i * 3 + 1];
+var dataCount  = rsBlock[i * 3 + 2];
+for (var j = 0; j < count; j++) {
+list.push(new QRRSBlock(totalCount, dataCount) );
+}
+}
+return list;
+};
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+switch(errorCorrectLevel) {
+case QRErrorCorrectLevel.L :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+case QRErrorCorrectLevel.M :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+case QRErrorCorrectLevel.Q :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+case QRErrorCorrectLevel.H :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+default :
+return undefined;
+}
+};
+module.exports = QRRSBlock;
+};
+M['QRUtil']=module=>{
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+var QRUtil = {
+PATTERN_POSITION_TABLE : [
+[],
+[6, 18],
+[6, 22],
+[6, 26],
+[6, 30],
+[6, 34],
+[6, 22, 38],
+[6, 24, 42],
+[6, 26, 46],
+[6, 28, 50],
+[6, 30, 54],
+[6, 32, 58],
+[6, 34, 62],
+[6, 26, 46, 66],
+[6, 26, 48, 70],
+[6, 26, 50, 74],
+[6, 30, 54, 78],
+[6, 30, 56, 82],
+[6, 30, 58, 86],
+[6, 34, 62, 90],
+[6, 28, 50, 72, 94],
+[6, 26, 50, 74, 98],
+[6, 30, 54, 78, 102],
+[6, 28, 54, 80, 106],
+[6, 32, 58, 84, 110],
+[6, 30, 58, 86, 114],
+[6, 34, 62, 90, 118],
+[6, 26, 50, 74, 98, 122],
+[6, 30, 54, 78, 102, 126],
+[6, 26, 52, 78, 104, 130],
+[6, 30, 56, 82, 108, 134],
+[6, 34, 60, 86, 112, 138],
+[6, 30, 58, 86, 114, 142],
+[6, 34, 62, 90, 118, 146],
+[6, 30, 54, 78, 102, 126, 150],
+[6, 24, 50, 76, 102, 128, 154],
+[6, 28, 54, 80, 106, 132, 158],
+[6, 32, 58, 84, 110, 136, 162],
+[6, 26, 54, 82, 110, 138, 166],
+[6, 30, 58, 86, 114, 142, 170]
+],
+G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+getBCHTypeInfo : function(data) {
+var d = data << 10;
+while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );
+}
+return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+},
+getBCHTypeNumber : function(data) {
+var d = data << 12;
+while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );
+}
+return (data << 12) | d;
+},
+getBCHDigit : function(data) {
+var digit = 0;
+while (data !== 0) {
+digit++;
+data >>>= 1;
+}
+return digit;
+},
+getPatternPosition : function(typeNumber) {
+return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+},
+getMask : function(maskPattern, i, j) {
+switch (maskPattern) {
+case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+default :
+throw new Error("bad maskPattern:" + maskPattern);
+}
+},
+getErrorCorrectPolynomial : function(errorCorrectLength) {
+var a = new QRPolynomial([1], 0);
+for (var i = 0; i < errorCorrectLength; i++) {
+a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+}
+return a;
+},
+getLengthInBits : function(mode, type) {
+if (1 <= type && type < 10) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 10;
+case QRMode.MODE_ALPHA_NUM  : return 9;
+case QRMode.MODE_8BIT_BYTE  : return 8;
+case QRMode.MODE_KANJI      : return 8;
+default :
+throw new Error("mode:" + mode);
+}
+} else if (type < 27) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 12;
+case QRMode.MODE_ALPHA_NUM  : return 11;
+case QRMode.MODE_8BIT_BYTE  : return 16;
+case QRMode.MODE_KANJI      : return 10;
+default :
+throw new Error("mode:" + mode);
+}
+} else if (type < 41) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 14;
+case QRMode.MODE_ALPHA_NUM  : return 13;
+case QRMode.MODE_8BIT_BYTE  : return 16;
+case QRMode.MODE_KANJI      : return 12;
+default :
+throw new Error("mode:" + mode);
+}
+} else {
+throw new Error("type:" + type);
+}
+},
+getLostPoint : function(qrCode) {
+var moduleCount = qrCode.getModuleCount();
+var lostPoint = 0;
+var row = 0;
+var col = 0;
+for (row = 0; row < moduleCount; row++) {
+for (col = 0; col < moduleCount; col++) {
+var sameCount = 0;
+var dark = qrCode.isDark(row, col);
+for (var r = -1; r <= 1; r++) {
+if (row + r < 0 || moduleCount <= row + r) {
+continue;
+}
+for (var c = -1; c <= 1; c++) {
+if (col + c < 0 || moduleCount <= col + c) {
+continue;
+}
+if (r === 0 && c === 0) {
+continue;
+}
+if (dark === qrCode.isDark(row + r, col + c) ) {
+sameCount++;
+}
+}
+}
+if (sameCount > 5) {
+lostPoint += (3 + sameCount - 5);
+}
+}
+}
+for (row = 0; row < moduleCount - 1; row++) {
+for (col = 0; col < moduleCount - 1; col++) {
+var count = 0;
+if (qrCode.isDark(row,     col    ) ) count++;
+if (qrCode.isDark(row + 1, col    ) ) count++;
+if (qrCode.isDark(row,     col + 1) ) count++;
+if (qrCode.isDark(row + 1, col + 1) ) count++;
+if (count === 0 || count === 4) {
+lostPoint += 3;
+}
+}
+}
+for (row = 0; row < moduleCount; row++) {
+for (col = 0; col < moduleCount - 6; col++) {
+if (qrCode.isDark(row, col) &&
+!qrCode.isDark(row, col + 1) &&
+qrCode.isDark(row, col + 2) &&
+qrCode.isDark(row, col + 3) &&
+qrCode.isDark(row, col + 4) &&
+!qrCode.isDark(row, col + 5) &&
+qrCode.isDark(row, col + 6) ) {
+lostPoint += 40;
+}
+}
+}
+for (col = 0; col < moduleCount; col++) {
+for (row = 0; row < moduleCount - 6; row++) {
+if (qrCode.isDark(row, col) &&
+!qrCode.isDark(row + 1, col) &&
+qrCode.isDark(row + 2, col) &&
+qrCode.isDark(row + 3, col) &&
+qrCode.isDark(row + 4, col) &&
+!qrCode.isDark(row + 5, col) &&
+qrCode.isDark(row + 6, col) ) {
+lostPoint += 40;
+}
+}
+}
+var darkCount = 0;
+for (col = 0; col < moduleCount; col++) {
+for (row = 0; row < moduleCount; row++) {
+if (qrCode.isDark(row, col) ) {
+darkCount++;
+}
+}
+}
+var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+lostPoint += ratio * 10;
+return lostPoint;
+}
+};
+module.exports = QRUtil;
+};
+M['index']=module=>{
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+function QRCode(typeNumber, errorCorrectLevel) {
+this.typeNumber = typeNumber;
+this.errorCorrectLevel = errorCorrectLevel;
+this.modules = null;
+this.moduleCount = 0;
+this.dataCache = null;
+this.dataList = [];
+}
+QRCode.prototype = {
+addData : function(data) {
+var newData = new QR8bitByte(data);
+this.dataList.push(newData);
+this.dataCache = null;
+},
+isDark : function(row, col) {
+if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+throw new Error(row + "," + col);
+}
+return this.modules[row][col];
+},
+getModuleCount : function() {
+return this.moduleCount;
+},
+make : function() {
+// Calculate automatically typeNumber if provided is < 1
+if (this.typeNumber < 1 ){
+var typeNumber = 1;
+for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+var buffer = new QRBitBuffer();
+buffer.put(7, 4); // ECI mode
+buffer.put(26, 8); // UTF-8 assignment
+var totalDataCount = 0;
+for (var i = 0; i < rsBlocks.length; i++) {
+totalDataCount += rsBlocks[i].dataCount;
+}
+for (var x = 0; x < this.dataList.length; x++) {
+var data = this.dataList[x];
+buffer.put(data.mode, 4);
+buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+data.write(buffer);
+}
+if (buffer.getLengthInBits() <= totalDataCount * 8)
+break;
+}
+this.typeNumber = typeNumber;
+}
+this.makeImpl(false, this.getBestMaskPattern() );
+},
+makeImpl : function(test, maskPattern) {
+this.moduleCount = this.typeNumber * 4 + 17;
+this.modules = new Array(this.moduleCount);
+for (var row = 0; row < this.moduleCount; row++) {
+this.modules[row] = new Array(this.moduleCount);
+for (var col = 0; col < this.moduleCount; col++) {
+this.modules[row][col] = null;//(col + row) % 3;
+}
+}
+this.setupPositionProbePattern(0, 0);
+this.setupPositionProbePattern(this.moduleCount - 7, 0);
+this.setupPositionProbePattern(0, this.moduleCount - 7);
+this.setupPositionAdjustPattern();
+this.setupTimingPattern();
+this.setupTypeInfo(test, maskPattern);
+if (this.typeNumber >= 7) {
+this.setupTypeNumber(test);
+}
+if (this.dataCache === null) {
+this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+}
+this.mapData(this.dataCache, maskPattern);
+},
+setupPositionProbePattern : function(row, col)  {
+for (var r = -1; r <= 7; r++) {
+if (row + r <= -1 || this.moduleCount <= row + r) continue;
+for (var c = -1; c <= 7; c++) {
+if (col + c <= -1 || this.moduleCount <= col + c) continue;
+if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) ||
+(0 <= c && c <= 6 && (r === 0 || r === 6) ) ||
+(2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+this.modules[row + r][col + c] = true;
+} else {
+this.modules[row + r][col + c] = false;
+}
+}
+}
+},
+getBestMaskPattern : function() {
+var minLostPoint = 0;
+var pattern = 0;
+for (var i = 0; i < 8; i++) {
+this.makeImpl(true, i);
+var lostPoint = QRUtil.getLostPoint(this);
+if (i === 0 || minLostPoint >  lostPoint) {
+minLostPoint = lostPoint;
+pattern = i;
+}
+}
+return pattern;
+},
+createMovieClip : function(target_mc, instance_name, depth) {
+var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+var cs = 1;
+this.make();
+for (var row = 0; row < this.modules.length; row++) {
+var y = row * cs;
+for (var col = 0; col < this.modules[row].length; col++) {
+var x = col * cs;
+var dark = this.modules[row][col];
+if (dark) {
+qr_mc.beginFill(0, 100);
+qr_mc.moveTo(x, y);
+qr_mc.lineTo(x + cs, y);
+qr_mc.lineTo(x + cs, y + cs);
+qr_mc.lineTo(x, y + cs);
+qr_mc.endFill();
+}
+}
+}
+return qr_mc;
+},
+setupTimingPattern : function() {
+for (var r = 8; r < this.moduleCount - 8; r++) {
+if (this.modules[r][6] !== null) {
+continue;
+}
+this.modules[r][6] = (r % 2 === 0);
+}
+for (var c = 8; c < this.moduleCount - 8; c++) {
+if (this.modules[6][c] !== null) {
+continue;
+}
+this.modules[6][c] = (c % 2 === 0);
+}
+},
+setupPositionAdjustPattern : function() {
+var pos = QRUtil.getPatternPosition(this.typeNumber);
+for (var i = 0; i < pos.length; i++) {
+for (var j = 0; j < pos.length; j++) {
+var row = pos[i];
+var col = pos[j];
+if (this.modules[row][col] !== null) {
+continue;
+}
+for (var r = -2; r <= 2; r++) {
+for (var c = -2; c <= 2; c++) {
+if (Math.abs(r) === 2 ||
+Math.abs(c) === 2 ||
+(r === 0 && c === 0) ) {
+this.modules[row + r][col + c] = true;
+} else {
+this.modules[row + r][col + c] = false;
+}
+}
+}
+}
+}
+},
+setupTypeNumber : function(test) {
+var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+var mod;
+for (var i = 0; i < 18; i++) {
+mod = (!test && ( (bits >> i) & 1) === 1);
+this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+}
+for (var x = 0; x < 18; x++) {
+mod = (!test && ( (bits >> x) & 1) === 1);
+this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+}
+},
+setupTypeInfo : function(test, maskPattern) {
+var data = (this.errorCorrectLevel << 3) | maskPattern;
+var bits = QRUtil.getBCHTypeInfo(data);
+var mod;
+// vertical
+for (var v = 0; v < 15; v++) {
+mod = (!test && ( (bits >> v) & 1) === 1);
+if (v < 6) {
+this.modules[v][8] = mod;
+} else if (v < 8) {
+this.modules[v + 1][8] = mod;
+} else {
+this.modules[this.moduleCount - 15 + v][8] = mod;
+}
+}
+// horizontal
+for (var h = 0; h < 15; h++) {
+mod = (!test && ( (bits >> h) & 1) === 1);
+if (h < 8) {
+this.modules[8][this.moduleCount - h - 1] = mod;
+} else if (h < 9) {
+this.modules[8][15 - h - 1 + 1] = mod;
+} else {
+this.modules[8][15 - h - 1] = mod;
+}
+}
+// fixed module
+this.modules[this.moduleCount - 8][8] = (!test);
+},
+mapData : function(data, maskPattern) {
+var inc = -1;
+var row = this.moduleCount - 1;
+var bitIndex = 7;
+var byteIndex = 0;
+for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+if (col === 6) col--;
+while (true) {
+for (var c = 0; c < 2; c++) {
+if (this.modules[row][col - c] === null) {
+var dark = false;
+if (byteIndex < data.length) {
+dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+}
+var mask = QRUtil.getMask(maskPattern, row, col - c);
+if (mask) {
+dark = !dark;
+}
+this.modules[row][col - c] = dark;
+bitIndex--;
+if (bitIndex === -1) {
+byteIndex++;
+bitIndex = 7;
+}
+}
+}
+row += inc;
+if (row < 0 || this.moduleCount <= row) {
+row -= inc;
+inc = -inc;
+break;
+}
+}
+}
+}
+};
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+var buffer = new QRBitBuffer();
+buffer.put(7, 4); // ECI mode
+buffer.put(26, 8); // UTF-8 assignment
+for (var i = 0; i < dataList.length; i++) {
+var data = dataList[i];
+buffer.put(data.mode, 4);
+buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+data.write(buffer);
+}
+// calc num max data.
+var totalDataCount = 0;
+for (var x = 0; x < rsBlocks.length; x++) {
+totalDataCount += rsBlocks[x].dataCount;
+}
+if (buffer.getLengthInBits() > totalDataCount * 8) {
+throw new Error("code length overflow. (" +
+buffer.getLengthInBits() +
+">" +
+totalDataCount * 8 +
+")");
+}
+// end code
+if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+buffer.put(0, 4);
+}
+// padding
+while (buffer.getLengthInBits() % 8 !== 0) {
+buffer.putBit(false);
+}
+// padding
+while (true) {
+if (buffer.getLengthInBits() >= totalDataCount * 8) {
+break;
+}
+buffer.put(QRCode.PAD0, 8);
+if (buffer.getLengthInBits() >= totalDataCount * 8) {
+break;
+}
+buffer.put(QRCode.PAD1, 8);
+}
+return QRCode.createBytes(buffer, rsBlocks);
+};
+QRCode.createBytes = function(buffer, rsBlocks) {
+var offset = 0;
+var maxDcCount = 0;
+var maxEcCount = 0;
+var dcdata = new Array(rsBlocks.length);
+var ecdata = new Array(rsBlocks.length);
+for (var r = 0; r < rsBlocks.length; r++) {
+var dcCount = rsBlocks[r].dataCount;
+var ecCount = rsBlocks[r].totalCount - dcCount;
+maxDcCount = Math.max(maxDcCount, dcCount);
+maxEcCount = Math.max(maxEcCount, ecCount);
+dcdata[r] = new Array(dcCount);
+for (var i = 0; i < dcdata[r].length; i++) {
+dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+}
+offset += dcCount;
+var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+var modPoly = rawPoly.mod(rsPoly);
+ecdata[r] = new Array(rsPoly.getLength() - 1);
+for (var x = 0; x < ecdata[r].length; x++) {
+var modIndex = x + modPoly.getLength() - ecdata[r].length;
+ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+}
+}
+var totalCodeCount = 0;
+for (var y = 0; y < rsBlocks.length; y++) {
+totalCodeCount += rsBlocks[y].totalCount;
+}
+var data = new Array(totalCodeCount);
+var index = 0;
+for (var z = 0; z < maxDcCount; z++) {
+for (var s = 0; s < rsBlocks.length; s++) {
+if (z < dcdata[s].length) {
+data[index++] = dcdata[s][z];
+}
+}
+}
+for (var xx = 0; xx < maxEcCount; xx++) {
+for (var t = 0; t < rsBlocks.length; t++) {
+if (xx < ecdata[t].length) {
+data[index++] = ecdata[t][xx];
+}
+}
+}
+return data;
+};
+module.exports = QRCode;
+};
+const QR = require('index'), LEVEL = require('QRErrorCorrectLevel');
+const $ = id => document.getElementById(id);
+const D = {
+title:['离线二维码设计与管理工具','Offline QR Design Studio','オフラインQRデザインツール'], subtitle:['本地运行 · 不上传数据','Local-first · No uploads','ローカル処理・アップロードなし'],
+contentTitle:['一、内容与编码','1. Content & encoding','1. 内容とエンコード'],contentType:['内容类型','Content type','コンテンツタイプ'],rawData:['最终编码内容','Final encoded payload','最終エンコード内容'],rawHint:['结构化类型会自动生成内容；Custom 可直接编辑原始数据。','Structured types generate the payload; Custom lets you edit raw data.','構造化タイプは内容を自動生成します。Customでは直接編集できます。'],ec:['纠错等级','Error correction','誤り訂正'],quiet:['静区（模块）','Quiet zone (modules)','クワイエットゾーン（セル）'],capacity:['版本','Version','バージョン'],
+batchTitle:['批量生成','Batch generation','一括生成'],importTextCsv:['导入 TXT / CSV','Import TXT / CSV','TXT / CSVを読み込む'],batchRows:['每行一条内容（CSV 默认取第一列）','One payload per line (CSV: first column)','1行に1件（CSVは先頭列）'],batchGo:['生成并打包 ZIP','Generate ZIP','生成してZIP保存'],cancel:['取消','Cancel','キャンセル'],printBatch:['批量排版打印','Print batch sheet','一括印刷'],scanTitle:['扫描与反向解析','Scan & decode','スキャン・デコード'],scanImage:['上传二维码图片','Upload QR image','QR画像をアップロード'],cameraStart:['启动摄像头扫描','Start camera','カメラを起動'],cameraStop:['停止摄像头','Stop camera','カメラを停止'],scanHint:['扫描结果只显示，不会自动打开链接或执行内容。','Results are displayed only. Links are never opened automatically.','結果は表示のみです。リンクは自動で開きません。'],copyResult:['复制识别结果','Copy result','結果をコピー'],
+previewTitle:['实时预览','Live preview','ライブプレビュー'],initialStatus:['输入内容后生成二维码。扫码验证能力取决于当前浏览器。','Enter content to generate a QR code. Decode verification depends on browser support.','内容を入力するとQRコードを生成します。読み取り検証はブラウザーに依存します。'],copyImage:['复制图片','Copy image','画像をコピー'],copyText:['复制编码内容','Copy payload','内容をコピー'],printOne:['打印 / PDF','Print / PDF','印刷 / PDF'],verify:['重新验证','Verify again','再検証'],
+manageTitle:['配置与历史','Presets & history','プリセット・履歴'],presetName:['配置名称','Preset name','プリセット名'],savePreset:['保存预设','Save preset','保存'],exportConfig:['导出 JSON','Export JSON','JSONを書き出す'],importConfig:['导入 JSON','Import JSON','JSONを読み込む'],reset:['恢复默认','Reset defaults','初期設定に戻す'],historyTitle:['最近生成','Recent history','最近の生成'],clearHistory:['清空历史','Clear history','履歴を消去'],designTitle:['设计自由度','Design controls','デザイン設定'],moduleTitle:['码点与定位图案','Modules & finder patterns','セルとファインダーパターン'],dotStyle:['码点形状','Module shape','セル形状'],dotScale:['码点尺寸比例','Module size','セルサイズ'],finderStyle:['定位图案','Finder style','ファインダースタイル'],finderColor:['定位图案颜色','Finder color','ファインダー色'],finderGradient:['定位图案跟随渐变','Finder uses gradient','ファインダーにグラデーション'],colorTitle:['颜色与渐变','Colors & gradients','色とグラデーション'],gradientType:['渐变类型','Gradient type','グラデーションの種類'],addStop:['添加色标','Add color stop','色標を追加'],gradientAngle:['渐变角度','Gradient angle','角度'],gradientRepeat:['重复次数','Repeat count','繰り返し回数'],foregroundOpacity:['前景透明度','Foreground opacity','前景の不透明度'],imageTitle:['图片纹理','Image textures','画像テクスチャ'],dotImage:['码点图片','Module image','セル画像'],imageMode:['图片使用方式','Image mode','画像モード'],textureDark:['纹理加深','Texture darkening','テクスチャの暗さ'],removeBg:['抠除图片背景','Remove image background','画像の背景を除去'],removeBgEye:['抠除定位图片背景','Remove finder image background','ファインダー画像の背景を除去'],cutTolerance:['抠图容差','Removal tolerance','除去の許容値'],removeImages:['移除码点与定位图片','Remove module/finder images','セル・ファインダー画像を削除'],backgroundTitle:['背景','Background','背景'],backgroundColor:['背景颜色','Background color','背景色'],transparent:['透明背景','Transparent background','透明な背景'],backgroundImage:['背景图片','Background image','背景画像'],backgroundOpacity:['背景图片浓度','Background image opacity','背景画像の不透明度'],removeBgImage:['移除背景图片','Remove background image','背景画像を削除'],logoTitle:['Logo 与中心图片','Logo & center image','ロゴ・中央画像'],logoImage:['Logo 图片','Logo image','ロゴ画像'],logoSize:['Logo 大小','Logo size','ロゴサイズ'],logoX:['水平偏移（%）','Horizontal offset (%)','水平オフセット（%）'],logoY:['垂直偏移（%）','Vertical offset (%)','垂直オフセット（%）'],logoAngle:['旋转角度','Rotation','回転角度'],logoShape:['Logo 裁剪形状','Logo crop shape','ロゴの形状'],logoPlate:['Logo 背景底板','Logo backing plate','ロゴの背景プレート'],logoBg:['底板颜色','Plate color','プレート色'],logoBorder:['边框颜色','Border color','枠線色'],removeLogo:['移除 Logo','Remove logo','ロゴを削除'],outputTitle:['输出与排版','Export & layout','出力・レイアウト'],width:['宽度 px','Width px','幅 px'],height:['高度 px','Height px','高さ px'],filename:['文件名（不含扩展名）','File name (without extension)','ファイル名（拡張子なし）'],exportHint:['JPG 不支持透明背景；SVG 的二维码模块为矢量，但码点/定位图片纹理暂不写入 SVG，背景图与 Logo 会作为栅格图片嵌入。打印对话框可另存为 PDF。','JPG does not support transparency. QR modules in SVG are vector, but module/finder textures are omitted; background and logo images are embedded as raster. Use the print dialog to save as PDF.','JPGは透明に対応しません。SVGのQRモジュールはベクターですが、セル／ファインダーの画像テクスチャは出力されません。背景画像とロゴはラスターとして埋め込まれます。印刷ダイアログからPDF保存できます。'],random:['随机安全设计','Random safe design','安全なランダムデザイン'],resetDesign:['重置设计','Reset design','デザインをリセット'],
+url:['网址','Website URL','URL'],textType:['普通文本','Plain text','テキスト'],wifi:['Wi-Fi 网络','Wi-Fi network','Wi-Fiネットワーク'],vcard:['联系人','Contact card','連絡先'],email:['电子邮件','Email','メール'],phone:['电话号码','Phone number','電話番号'],sms:['短信','SMS','SMS'],location:['地理位置','Location','位置'],event:['日历事件','Calendar event','予定'],whatsapp:['WhatsApp','WhatsApp','WhatsApp'],custom:['自定义原始数据','Custom payload','カスタムデータ'],urlLabel:['网址','URL','URL'],textLabel:['文本内容','Text','テキスト'],ssid:['网络名称 SSID','Network name (SSID)','ネットワーク名 SSID'],password:['Wi-Fi 密码','Wi-Fi password','Wi-Fiパスワード'],security:['安全类型','Security','セキュリティ'],hidden:['隐藏网络','Hidden network','非公開ネットワーク'],name:['姓名','Name','名前'],org:['组织','Organization','組織'],phoneLabel:['电话','Phone','電話'],mailLabel:['邮箱','Email address','メールアドレス'],address:['地址','Address','住所'],subject:['主题','Subject','件名'],body:['正文 / 消息','Body / message','本文 / メッセージ'],number:['号码','Number','番号'],lat:['纬度','Latitude','緯度'],lon:['经度','Longitude','経度'],summary:['事件名称','Event title','予定名'],start:['开始时间（ISO）','Start time (ISO)','開始時刻（ISO）'],end:['结束时间（ISO）','End time (ISO)','終了時刻（ISO）'],where:['地点','Location','場所'],message:['预设消息','Preset message','メッセージ'],required:['请填写必要字段。','Please fill in the required fields.','必須項目を入力してください。'],
+riskTitle:['视觉风险提示','Visual risk estimate','視覚リスクの推定'],riskContrast:['前景与背景对比度偏低。','Foreground/background contrast may be low.','前景と背景のコントラストが低い可能性があります。'],riskLogo:['Logo 可能遮挡功能模块；建议使用 H 纠错并实扫。','The logo may cover function modules; use H correction and test with a scanner.','ロゴが機能パターンを隠す可能性があります。H訂正を使い実機確認してください。'],riskTexture:['图片替换模式可能影响识别。','Image replacement may reduce readability.','画像置換は読み取りに影響する可能性があります。'],riskEye:['非标准定位图案存在兼容性风险。','Non-standard finder patterns may reduce compatibility.','標準外のファインダーは互換性リスクがあります。'],visualOnly:['视觉估算不是实际解码证明。','A visual estimate is not proof of successful decoding.','視覚推定は読み取り成功の証明ではありません。'],decodeOK:['当前浏览器的独立解码器识别成功。','The browser decoder successfully read this QR code.','ブラウザーのデコーダーで読み取りに成功しました。'],decodeFail:['当前浏览器解码器未能识别预览图。','The browser decoder could not read this preview.','ブラウザーのデコーダーで読み取れませんでした。'],noDecoder:['当前浏览器没有 BarcodeDetector；这里只能做视觉风险估算。','BarcodeDetector is unavailable. Only visual risk estimation is possible here.','BarcodeDetectorがないため、視覚リスク推定のみ行います。'],
+empty:['请输入内容','Enter content','内容を入力してください'],tooLong:['内容超出二维码容量，请缩短内容或调整纠错等级。','Payload exceeds QR capacity. Shorten it or lower error correction.','容量を超えました。内容を短くするか誤り訂正を下げてください。'],badImage:['无法读取图片。请使用 PNG、JPG 或 WebP。','Unable to read image. Use PNG, JPG or WebP.','画像を読み込めません。PNG、JPG、WebPを使用してください。'],imageLimit:['图片超过大小或像素限制。','Image exceeds size or pixel limits.','画像がサイズまたは画素数の上限を超えています。'],saved:['已保存','Saved','保存しました'],copied:['已复制','Copied','コピーしました'],copyFail:['复制失败，浏览器可能不支持此操作。','Copy failed; the browser may not support this operation.','コピーできません。ブラウザーが非対応の可能性があります。'],batchDone:['批量处理完成','Batch complete','一括処理が完了しました'],batchCancelled:['批量任务已取消','Batch cancelled','一括処理をキャンセルしました'],batchLimit:['单次最多处理 100 条。','Maximum 100 items per batch.','一度に最大100件です。'],cameraSecure:['摄像头通常需要 HTTPS 或 localhost，并需授权。','Camera access usually requires HTTPS or localhost and permission.','カメラには通常HTTPSまたはlocalhostと許可が必要です。'],scanUnsupported:['当前浏览器不支持 BarcodeDetector，图片/摄像头识别不可用。','BarcodeDetector is unsupported in this browser; image/camera scanning is unavailable.','このブラウザーはBarcodeDetector非対応です。'],noQR:['图片中未检测到二维码。','No QR code was detected in the image.','画像からQRコードを検出できませんでした。'],settingsInvalid:['配置文件无效或版本不兼容。','Invalid or incompatible configuration file.','設定ファイルが無効か互換性がありません。'],printBlocked:['打印窗口被浏览器拦截，请允许弹出窗口。','Print window was blocked; allow pop-ups.','印刷ウィンドウがブロックされました。ポップアップを許可してください。'],
+item:['项目','Item','項目'],failed:['失败','Failed','失敗'],done:['完成','Done','完了'],removed:['已移除','Removed','削除しました'],eyeImage:['定位图案图片','Finder image','ファインダー画像'],batchFormat:['批量导出格式','Batch export format','一括出力形式'],historyNote:['内容历史保存在当前浏览器本地；清理浏览器数据可能删除记录。图片文件不会自动写入预设，重新打开页面后需重新选择图片。','Payload history is stored locally in this browser; clearing browser data may erase it. Image files are not embedded in presets and must be selected again after reopening.','内容履歴はこのブラウザーに保存されます。ブラウザーデータを消去すると削除される場合があります。画像ファイルはプリセットに含まれないため、再度選択してください。'],removeBgLogo:['抠除 Logo 图片背景','Remove logo image background','ロゴ画像の背景を除去'],square:['方块','Square','四角'],round:['圆角','Rounded','角丸'],circle:['圆形','Circle','円形'],diamond:['菱形','Diamond','ひし形'],hex:['六边形','Hexagon','六角形'],drop:['水滴','Droplet','しずく'],rect:['矩形','Rectangle','長方形'],solid:['纯色','Solid','単色'],linear:['线性','Linear','線形'],radial:['径向','Radial','放射状'],conic:['锥形','Conic','円錐'],stripe:['条纹','Stripe','ストライプ'],textureFill:['纹理填充','Texture fill','テクスチャ塗り'],stamp:['整图替换（高风险）','Full image replacement (risky)','画像全体で置換（高リスク）']
+};
+Object.assign(D,{
+title:['QR Studio','QR Studio','QR Studio'],
+subtitle:['本地制作 · 不上传内容','Offline · No uploads','オフライン · アップロードなし'],
+contentTitle:['制作二维码','Create a QR code','QRコードを作成'],
+contentType:['内容类型','Content type','内容タイプ'],
+rawData:['原始内容','Raw content','元データ'],
+rawDataSummary:['查看原始内容','View encoded content','元データを表示'],
+rawHint:['这里显示二维码实际保存的内容。','This is the exact content stored in the QR code.','QRコードに保存される内容です。'],
+ec:['容错等级','Error correction','誤り訂正レベル'],
+quiet:['留白（格）','Quiet zone (modules)','余白（セル）'],
+qrSettings:['二维码设置','QR settings','QR設定'],
+batchTitle:['批量制作','Batch create','一括作成'],
+importTextCsv:['导入 TXT / CSV','Import TXT / CSV','TXT / CSVを読み込む'],
+batchRows:['每行一条内容','One item per line','1行に1件'],
+scanTitle:['扫描二维码','Scan QR codes','QRコードを読み取る'],
+scanImage:['选择二维码图片','Choose a QR image','QR画像を選択'],
+cameraStart:['打开摄像头','Open camera','カメラを起動'],
+cameraStop:['关闭摄像头','Stop camera','カメラを停止'],
+scanHint:['识别内容只会显示在这里，不会自动打开链接。','Scanned content is shown here. Links are never opened automatically.','読み取った内容をここに表示します。リンクは自動で開きません。'],
+previewTitle:['二维码预览','QR preview','QRプレビュー'],
+manageTitle:['我的方案','My presets','保存した設定'],
+designTitle:['外观设置','Appearance','デザイン'],
+moduleTitle:['图案样式','Pattern style','パターン'],
+dotStyle:['码点形状','Dot shape','ドット形状'],
+finderStyle:['三个角的样式','Corner style','角のスタイル'],
+finderColor:['角标颜色','Corner color','角の色'],
+finderGradient:['角标使用渐变色','Use gradient on corners','角にもグラデーションを適用'],
+colorTitle:['颜色','Color','色'],
+gradientType:['填充方式','Fill style','塗り方'],
+imageTitle:['图片纹理','Image texture','画像テクスチャ'],
+backgroundTitle:['背景','Background','背景'],
+logoTitle:['中心图片','Center image','中央画像'],
+outputTitle:['尺寸与文件','Size & file','サイズとファイル'],
+width:['宽度（像素）','Width (px)','幅（px）'],
+height:['高度（像素）','Height (px)','高さ（px）'],
+filename:['文件名','File name','ファイル名'],
+exportHint:['JPG 不支持透明背景。SVG 图案为矢量，导入的图片仍是普通图片。','JPG does not support transparency. QR modules in SVG are vector; imported images remain raster.','JPGは透明に対応しません。SVGのQR部分はベクターですが、読み込んだ画像は通常画像です。'],
+copyImage:['复制图片','Copy image','画像をコピー'],
+copyText:['复制内容','Copy content','内容をコピー'],
+printOne:['打印 / PDF','Print / PDF','印刷 / PDF'],
+verify:['重新检查','Check again','再チェック'],
+advancedSettings:['外观与导出设置','Appearance & export','デザインと書き出し'],
+moreActions:['更多操作','More actions','その他の操作'],
+downloadPNG:['下载 PNG','Download PNG','PNGをダウンロード'],
+exportSVG:['导出 SVG','Export SVG','SVGを書き出す'],
+navCreate:['制作','Create','作成'],
+navBatch:['批量','Batch','一括'],
+navScan:['扫码','Scan','スキャン'],
+navLibrary:['我的方案','My presets','設定'],
+batchPageTitle:['批量制作','Batch create','一括作成'],
+batchPageDesc:['把多条内容放在一起，生成后打包保存。','Create QR codes from a list and save them together.','複数の内容からQRコードを作成し、まとめて保存します。'],
+scanPageTitle:['扫描二维码','Scan QR codes','QRコードを読み取る'],
+scanPageDesc:['上传图片，或打开摄像头读取二维码。','Upload an image or use your camera to scan.','画像を選ぶか、カメラで読み取ります。'],
+libraryPageTitle:['我的方案','My presets','保存した設定'],
+libraryPageDesc:['保存常用样式，或找回最近制作过的内容。','Save favorite styles or find recently created content.','よく使うデザインを保存したり、最近の内容を確認できます。'],
+batchFormat:['保存格式','Export format','保存形式'],
+batchGo:['生成并打包','Create ZIP','作成してZIP保存'],
+batchCancel:['取消','Cancel','キャンセル'],
+batchRows:['每行一条内容','One item per line','1行に1件'],
+resetDesign:['重置外观','Reset appearance','デザインをリセット'],
+random:['随机样式','Random style','ランダムデザイン'],
+scanUnsupported:['当前浏览器暂不支持扫码。','QR scanning is not supported by this browser.','このブラウザーはQR読み取りに対応していません。'],
+noQR:['没有识别到二维码。','No QR code found.','QRコードが見つかりません。']
+});
+Object.assign(D,{
+contentTitle:['制作二维码','Create a QR code','QRコードを作成'],
+quiet:['四周留白（格数）','Border space (modules)','周囲の余白（セル）'],
+initialStatus:['输入内容后即可生成。外观调整后，建议用手机试扫。','A QR code appears as you type. Test styled codes with a phone.','入力するとQRコードができます。装飾後はスマホで読み取って確認してください。'],
+capacity:['二维码版本','QR version','QRバージョン'],
+designTitle:['外观设置','Appearance','デザイン'],
+moduleTitle:['图案样式','Pattern style','パターン'],
+dotStyle:['图案形状','Pattern shape','模様の形'],
+dotScale:['图案大小','Pattern size','模様の大きさ'],
+finderStyle:['三个角的样式','Corner style','角のスタイル'],
+finderColor:['角标颜色','Corner color','角の色'],
+finderGradient:['角标使用渐变色','Use gradient on corners','角にもグラデーションを適用'],
+gradientType:['填充方式','Fill style','塗り方'],
+addStop:['添加颜色','Add color','色を追加'],
+gradientAngle:['渐变方向','Gradient angle','グラデーションの角度'],
+gradientRepeat:['颜色重复次数','Color repeats','色の繰り返し'],
+foregroundOpacity:['图案透明度','Pattern opacity','模様の不透明度'],
+imageTitle:['图片纹理','Image texture','画像テクスチャ'],
+dotImage:['图案图片','Pattern image','模様の画像'],
+imageMode:['图片显示方式','Image mode','画像の表示方法'],
+textureDark:['图片加深','Darken image','画像を暗くする'],
+removeBg:['去掉图片底色','Remove image background','画像の背景を消す'],
+removeBgEye:['去掉角标图片底色','Remove corner image background','角の画像の背景を消す'],
+cutTolerance:['去底强度','Removal strength','背景除去の強さ'],
+removeImages:['移除图片','Remove images','画像を削除'],
+backgroundOpacity:['背景图片透明度','Background image opacity','背景画像の不透明度'],
+logoTitle:['中心图片','Center image','中央画像'],
+logoSize:['中心图片大小','Center image size','中央画像の大きさ'],
+logoX:['左右位置（%）','Horizontal position (%)','左右位置（%）'],
+logoY:['上下位置（%）','Vertical position (%)','上下位置（%）'],
+logoAngle:['旋转','Rotation','回転'],
+logoShape:['图片裁剪形状','Image crop shape','画像の切り抜き形状'],
+logoPlate:['添加浅色底板','Add a light backing','明るい背景を追加'],
+logoBg:['底板颜色','Backing color','背景色'],
+logoBorder:['边框颜色','Border color','枠線の色'],
+outputTitle:['尺寸与文件','Size & file','サイズとファイル'],
+exportHint:['JPG 不支持透明底。SVG 的二维码图案可放大不失真；导入图片仍是普通图片。PDF 可通过打印保存。','JPG does not support transparency. QR patterns in SVG stay sharp when enlarged; imported images remain raster. Save as PDF through Print.','JPGは透明に対応しません。SVGのQR模様は拡大しても鮮明ですが、読み込んだ画像は通常画像です。PDFは印刷から保存できます。'],
+random:['随机外观','Random appearance','ランダムデザイン'],
+resetDesign:['重置外观','Reset appearance','デザインをリセット'],
+required:['请先填写必填内容。','Please fill in the required fields.','必須項目を入力してください。'],
+riskTitle:['扫码提醒','Scan tips','読み取りのヒント'],
+riskContrast:['图案和背景颜色太接近，可能扫不出来。','The pattern and background are too similar; scanning may fail.','模様と背景の色が近すぎるため、読み取れない場合があります。'],
+riskLogo:['中心图片挡住了部分图案，建议缩小后用手机试扫。','The center image covers part of the code. Make it smaller and test with a phone.','中央画像がコードを隠しています。小さくしてスマホで確認してください。'],
+riskTexture:['这种图片显示方式可能影响扫码。','This image mode may affect scanning.','この画像モードは読み取りに影響する場合があります。'],
+riskEye:['三个角的样式不是标准样式，部分扫码器可能无法识别。','The corner design is non-standard; some scanners may not recognize it.','角のデザインが標準外のため、一部の読み取り機で認識されない場合があります。'],
+visualOnly:['这里只检查外观，不能保证手机一定扫得出。','This checks appearance only; it cannot guarantee a successful scan.','ここでは見た目のみ確認します。読み取りを保証するものではありません。'],
+decodeOK:['当前浏览器试扫成功。','This browser decoded the preview successfully.','このブラウザーで読み取りに成功しました。'],
+decodeFail:['当前浏览器没能识别，建议改回简单样式。','This browser could not read it. Try a simpler design.','このブラウザーでは読み取れませんでした。シンプルなデザインをお試しください。'],
+noDecoder:['当前浏览器不能试扫，只能检查外观。','This browser cannot test scanning; only appearance can be checked.','このブラウザーでは読み取りテストができず、見た目のみ確認できます。'],
+empty:['先输入要放进二维码的内容。','Enter the content for your QR code.','QRコードに入れる内容を入力してください。'],
+tooLong:['内容太长，二维码装不下。请缩短内容或调整设置。','The content is too long. Shorten it or adjust the settings.','内容が長すぎます。短くするか設定を調整してください。'],
+badImage:['图片打不开，请换一张 PNG、JPG 或 WebP 图片。','This image could not be opened. Try PNG, JPG or WebP.','画像を開けません。PNG、JPG、WebPをお試しください。'],
+imageLimit:['图片太大，请换一张小一些的图片。','The image is too large. Try a smaller one.','画像が大きすぎます。小さい画像をお試しください。'],
+copyFail:['复制失败，请检查浏览器权限。','Copy failed. Check browser permissions.','コピーできません。ブラウザーの権限を確認してください。'],
+batchLimit:['一次最多处理 100 条。','Up to 100 items per batch.','一度に最大100件までです。'],
+cameraSecure:['摄像头需要授权；部分浏览器要求 HTTPS 或 localhost。','Camera access requires permission. Some browsers require HTTPS or localhost.','カメラの使用には許可が必要です。一部のブラウザーではHTTPSまたはlocalhostが必要です。'],
+scanUnsupported:['当前浏览器暂不支持扫码，可换用其他浏览器。','This browser does not support scanning. Try another browser.','このブラウザーは読み取りに対応していません。別のブラウザーをお試しください。'],
+noQR:['没有识别到二维码，请换一张清晰图片。','No QR code found. Try a clearer image.','QRコードが見つかりません。鮮明な画像をお試しください。'],
+settingsInvalid:['配置文件无法读取，或来自不兼容的版本。','The settings file is invalid or from an incompatible version.','設定ファイルが無効か、互換性のないバージョンです。'],
+printBlocked:['打印窗口被拦截，请允许此页面打开打印窗口。','The print window was blocked. Allow pop-ups for this page.','印刷画面がブロックされました。このページのポップアップを許可してください。'],
+historyNote:['记录只保存在此浏览器。清理浏览器数据后可能消失；图片需要重新选择。','History is saved in this browser. Clearing browser data may erase it; images must be selected again.','履歴はこのブラウザーに保存されます。ブラウザーデータを消去すると消える場合があります。画像は再選択してください。'],
+stamp:['整张图片替换（更容易扫不出）','Replace pattern with full image (harder to scan)','画像全体で置換（読み取りにくくなる場合があります）'],
+ec:['二维码恢复能力','Error recovery','誤り訂正'],
+});
+let LANG = 0;
+const t = k => (D[k] || [k,k,k])[LANG];
+const langOrder = ['0','2','1'];
+function translate(){document.documentElement.lang=['zh-CN','en','ja'][LANG];document.title=t('title');document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));$('theme').setAttribute('aria-label',LANG===0?'切换黑白':LANG===1?'Toggle theme':'テーマ切替');$('lang').querySelector('i').style.transform=`translateX(${langOrder.indexOf(String(LANG))*100}%)`;document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',Number(b.dataset.l)===LANG));buildContentFields();renderPresets();renderHistory();}
+function setLang(v,save=true){LANG=Number(v);if(![0,1,2].includes(LANG))LANG=0;if(save)try{localStorage.setItem('qrLang',String(LANG))}catch{}translate();draw();}
+$('lang').addEventListener('click',e=>{if(e.target.dataset.l!==undefined)setLang(e.target.dataset.l)});
+try{const l=localStorage.getItem('qrLang');LANG=l!==null?Number(l):(navigator.language.startsWith('ja')?2:navigator.language.startsWith('zh')?0:1)}catch{LANG=0}
+try{const th=localStorage.getItem('qrTheme');document.documentElement.classList.toggle('dark',th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches)}catch{}
+$('theme').onclick=()=>{const root=document.documentElement,flip=()=>{const dark=root.classList.toggle('dark');try{localStorage.setItem('qrTheme',dark?'dark':'light')}catch{}};if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return flip();const r=$('theme').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;document.startViewTransition(flip).ready.then(()=>root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(150% at ${x}px ${y}px)`]},{duration:750,easing:'cubic-bezier(.65,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})};
+const contentSpecs={
+url:[['urlLabel','url','https://example.com']],text:[['textLabel','textarea','']],wifi:[['ssid','text','My Wi-Fi'],['password','text',''],['security','select','WPA'],['hidden','checkbox',false]],
+vcard:[['name','text',''],['org','text',''],['phoneLabel','text',''],['mailLabel','email',''],['address','text','']],email:[['mailLabel','email',''],['subject','text',''],['body','textarea','']],phone:[['number','tel','']],sms:[['number','tel',''],['message','textarea','']],location:[['lat','number',''],['lon','number','']],event:[['summary','text',''],['start','text','20261207T120000'],['end','text','20261207T130000'],['where','text',''],['body','textarea','']],whatsapp:[['number','tel',''],['message','textarea','']]
+};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function buildContentFields(){const type=$('contentType').value,box=$('contentFields'),saved={};const rawDetails=$('rawDetails');if(rawDetails)rawDetails.open=type==='custom';box.querySelectorAll('[id^="f_"]').forEach(el=>{const k=el.id.slice(2);saved[k]=el.type==='checkbox'?el.checked:el.value});if(type==='custom'){box.innerHTML=`<div class="hint">${esc(t('rawHint'))}</div>`;$('text').readOnly=false;return;}const spec=contentSpecs[type]||[];box.innerHTML=spec.map(([key,kind,def])=>{const id='f_'+key,label=esc(t(key)),v=saved[key]??def;if(kind==='checkbox')return `<div class="checkline"><input id="${id}" type="checkbox" ${v?'checked':''}><label for="${id}">${label}</label></div>`;if(kind==='select')return `<div class="field"><label for="${id}">${label}</label><select id="${id}"><option value="WPA" ${v==='WPA'?'selected':''}>WPA/WPA2</option><option value="WEP" ${v==='WEP'?'selected':''}>WEP</option><option value="nopass" ${v==='nopass'?'selected':''}>None</option></select></div>`;return `<div class="field"><label for="${id}">${label}</label>${kind==='textarea'?`<textarea id="${id}" rows="2" placeholder="${esc(def)}">${esc(v)}</textarea>`:`<input id="${id}" type="${kind}" value="${esc(v)}" placeholder="${esc(def)}">`}</div>`}).join('');box.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',updateContent));$('text').readOnly=true;updateContent();}
+function val(k){const e=$('f_'+k);return e?e.value.trim():''}function wifiEscape(s){return s.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/:/g,'\\:').replace(/"/g,'\\"')}
+function eventDate(s){const d=new Date(s);if(!Number.isFinite(d.getTime()))return s.replace(/[-:]/g,'').replace(/\.\d+Z?$/,'').replace('Z','');return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+'T'+String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+String(d.getUTCSeconds()).padStart(2,'0')+'Z'}
+function updateContent(){const type=$('contentType').value;let s='';switch(type){case'url':s=val('url');break;case'text':s=val('textLabel');break;case'wifi':{const sec=$('f_security')?.value||'WPA';s=`WIFI:T:${sec};S:${wifiEscape(val('ssid'))};P:${wifiEscape(val('password'))};H:${$('f_hidden')?.checked?'true':'false'};;`;if(sec==='nopass')s=`WIFI:T:nopass;S:${wifiEscape(val('ssid'))};H:${$('f_hidden')?.checked?'true':'false'};;`;break;}case'vcard':s=['BEGIN:VCARD','VERSION:3.0',`FN:${val('name')}`,`ORG:${val('org')}`,`TEL:${val('phoneLabel')}`,`EMAIL:${val('mailLabel')}`,`ADR:;;${val('address')}`, 'END:VCARD'].filter(x=>!/:$/.test(x)).join('\r\n');break;case'email':{const p=new URLSearchParams();if(val('subject'))p.set('subject',val('subject'));if(val('body'))p.set('body',val('body'));s='mailto:'+val('mailLabel')+(p.size?'?'+p.toString():'');break;}case'phone':s='tel:'+val('number');break;case'sms':s='SMSTO:'+val('number')+':'+val('message');break;case'location':s='geo:'+val('lat')+','+val('lon');break;case'event':s=['BEGIN:VEVENT',`SUMMARY:${val('summary')}`,`DTSTART:${eventDate(val('start'))}`,`DTEND:${eventDate(val('end'))}`,`LOCATION:${val('where')}`,`DESCRIPTION:${val('body')}`,'END:VEVENT'].join('\r\n');break;case'whatsapp':s='https://wa.me/'+val('number').replace(/\D/g,'')+(val('message')?'?text='+encodeURIComponent(val('message')):'');break;case'custom':return;}
+const requiredFields={url:['url'],text:['textLabel'],wifi:['ssid'],vcard:['name'],email:['mailLabel'],phone:['number'],sms:['number'],location:['lat','lon'],event:['summary','start','end'],whatsapp:['number']};const missing=(requiredFields[type]||[]).some(k=>!val(k));if(missing){$('text').value='';setStatus(t('required'),'bad');draw();return;}$('text').value=s;draw();}
+$('contentType').addEventListener('change',buildContentFields);$('text').addEventListener('input',()=>{if($('contentType').value==='custom')draw()});
+const rawImages={}, images={};
+function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function cutBackground(c,tolerance){const g=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height;if(w*h>8e6)return;const id=g.getImageData(0,0,w,h),p=id.data,seen=new Uint8Array(w*h),stack=[];const samples=[0,w-1,(h-1)*w,h*w-1].map(i=>Array.from(p.slice(i*4,i*4+4))).filter(a=>a[3]>16);for(let x=0;x<w;x++){stack.push(x,(h-1)*w+x)}for(let y=0;y<h;y++)stack.push(y*w,y*w+w-1);while(stack.length){const i=stack.pop();if(i<0||i>=w*h||seen[i])continue;seen[i]=1;const j=i*4;if(p[j+3]>16&&!samples.some(a=>Math.hypot(p[j]-a[0],p[j+1]-a[1],p[j+2]-a[2])<tolerance))continue;p[j+3]=0;const x=i%w,y=(i/w)|0;if(x)stack.push(i-1);if(x<w-1)stack.push(i+1);if(y)stack.push(i-w);if(y<h-1)stack.push(i+w)}g.putImageData(id,0,0)}
+async function loadImageFile(kind,file){if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024){setStatus(t('badImage'),'bad');return;}try{const img=await createImageBitmap(file);if(img.width*img.height>24000000||img.width>8000||img.height>8000){img.close?.();setStatus(t('imageLimit'),'bad');return;}const max=kind==='bg'?2048:1024,scale=Math.min(1,max/Math.max(img.width,img.height)),c=makeCanvas(Math.max(1,Math.round(img.width*scale)),Math.max(1,Math.round(img.height*scale)));c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close?.();rawImages[kind]=c;prepareImage(kind);draw()}catch{setStatus(t('badImage'),'bad')}}
+function prepareImage(kind){const src=rawImages[kind];if(!src){delete images[kind];return;}const c=makeCanvas(src.width,src.height);c.getContext('2d').drawImage(src,0,0);const cutId={dot:'dotCut',eye:'eyeCut',bg:'bgCut',logo:'logoCut'}[kind];if(cutId&&$(cutId).checked)cutBackground(c,+$('tol').value);images[kind]=c;}
+for(const kind of ['dot','eye','bg','logo'])$(kind+'File').addEventListener('change',e=>loadImageFile(kind,e.target.files[0]));
+$('removeImages').onclick=()=>{for(const k of ['dot','eye']){delete images[k];delete rawImages[k];$(k+'File').value=''}draw()};$('removeBgImage').onclick=()=>{delete images.bg;delete rawImages.bg;$('bgFile').value='';draw()};$('removeLogo').onclick=()=>{delete images.logo;delete rawImages.logo;$('logoFile').value='';draw()};
+let gradientStops=[{color:'#171717',pos:0},{color:'#777777',pos:100}];
+function cssToHex(value){if(typeof CSS!=='undefined'&&!CSS.supports('color',value))throw new Error('Invalid CSS color');const c=makeCanvas(1,1),g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#010203';g.fillStyle=value;g.fillRect(0,0,1,1);const d=g.getImageData(0,0,1,1).data;return '#'+[d[0],d[1],d[2]].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function renderStops(){const box=$('stops');box.innerHTML='';gradientStops.forEach((s,i)=>{const row=document.createElement('div');row.className='stop-row';const color=document.createElement('input');color.type='color';color.value=s.color;color.title='Color '+(i+1);const css=document.createElement('input');css.type='text';css.value=s.color;css.placeholder='HEX / RGB / HSL';css.setAttribute('aria-label','CSS color value');color.addEventListener('input',()=>{s.color=color.value;css.value=s.color;draw()});css.addEventListener('change',()=>{try{s.color=cssToHex(css.value);color.value=s.color;css.value=s.color;draw()}catch{css.value=s.color}});const pos=document.createElement('input');pos.type='range';pos.min=0;pos.max=100;pos.value=s.pos;pos.title='Position';pos.addEventListener('input',()=>{s.pos=+pos.value;txt.textContent=s.pos+'%';draw()});const txt=document.createElement('span');txt.className='small';txt.textContent=s.pos+'%';const del=document.createElement('button');del.textContent='×';del.title='Remove stop';del.disabled=gradientStops.length<=2;del.addEventListener('click',()=>{if(gradientStops.length>2){gradientStops.splice(i,1);renderStops();draw()}});row.append(color,css,pos,txt,del);box.append(row)})}
+$('addStop').onclick=()=>{if(gradientStops.length>=6)return;gradientStops.push({color:'#888888',pos:Math.round((gradientStops[gradientStops.length-1].pos+gradientStops[gradientStops.length-2].pos)/2)});renderStops();draw()};renderStops();
+function parseColor(hex){const m=/^#([0-9a-f]{6})$/i.exec(hex);if(!m)return[0,0,0];const n=parseInt(m[1],16);return[(n>>16)&255,(n>>8)&255,n&255]}
+function luminance(hex){const a=parseColor(hex).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]}
+function createPaint(ctx,x,y,w,h){const type=$('gtype').value;if(type==='solid')return gradientStops[0].color;const a=+$('angle').value*Math.PI/180,cx=x+w/2,cy=y+h/2,dx=Math.cos(a)*w/2,dy=Math.sin(a)*h/2;let gr;if(type==='radial')gr=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.7);else if(type==='conic'&&ctx.createConicGradient)gr=ctx.createConicGradient(a,cx,cy);else gr=ctx.createLinearGradient(cx-dx,cy-dy,cx+dx,cy+dy);const stops=[...gradientStops].sort((a,b)=>a.pos-b.pos),repeat=Math.max(1,Math.min(8,+$('gradientRepeat').value||1));for(let rep=0;rep<repeat;rep++)for(const st of stops){let p=(rep+st.pos/100)/repeat;if(type==='stripe')p=Math.round(p*24)/24;gr.addColorStop(Math.min(.999999,p),st.color)}if(type==='conic')gr.addColorStop(1,stops[0].color);return gr}
+function coverImage(ctx,img,x,y,w,h){if(!img)return;const f=Math.max(w/img.width,h/img.height),sw=w/f,sh=h/f;ctx.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,x,y,w,h)}
+function pathModule(ctx,x,y,s,shape){const k=s*.88,dx=(s-k)/2;ctx.beginPath();if(shape==='square')ctx.rect(x+dx,y+dx,k,k);else if(shape==='round')ctx.roundRect(x+dx,y+dx,k,k,k*.32);else if(shape==='circle')ctx.ellipse(x+s/2,y+s/2,k/2,k/2,0,0,Math.PI*2);else if(shape==='diamond'){ctx.moveTo(x+s/2,y+dx);ctx.lineTo(x+s-dx,y+s/2);ctx.lineTo(x+s/2,y+s-dx);ctx.lineTo(x+dx,y+s/2);ctx.closePath()}else if(shape==='hex'){for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/6,px=x+s/2+Math.cos(a)*k/2,py=y+s/2+Math.sin(a)*k/2;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath()}else{ctx.moveTo(x+s/2,y+dx);ctx.bezierCurveTo(x+s*.95,y+s*.35,x+s*.8,y+s*.75,x+s/2,y+s-dx);ctx.bezierCurveTo(x+s*.2,y+s*.75,x+s*.05,y+s*.35,x+s/2,y+dx);ctx.closePath()}}
+function roundRectPath(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function drawFinder(ctx,x,y,cell,style,fill,underlay){const sz=7*cell,cx=x+3.5*cell,cy=y+3.5*cell;const makePath=(kind)=>{ctx.beginPath();if(style==='circle'){ctx.arc(cx,cy,(kind==='outer'?3.5:kind==='inner'?2.45:1.5)*cell,0,Math.PI*2)}else{const d=kind==='outer'?0:kind==='inner'?cell:2*cell,w=(kind==='outer'?7:kind==='inner'?5:3)*cell,r=style==='round'?(kind==='outer'?1.1:kind==='inner'?.8:.55)*cell:0;ctx.roundRect(x+d,y+d,w,w,r)}};ctx.save();ctx.fillStyle=fill;makePath('outer');ctx.fill();ctx.save();makePath('inner');ctx.clip();ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.drawImage(underlay,0,0);ctx.restore();ctx.fillStyle=fill;makePath('center');ctx.fill();ctx.restore()}
+function renderQR(qr,width,height){const c=makeCanvas(width,height),ctx=c.getContext('2d'),n=qr.getModuleCount(),q=Math.max(4,Math.min(16,+$('quiet').value||4)),side=Math.min(width,height),cell=side/(n+2*q),ox=(width-side)/2+q*cell,oy=(height-side)/2+q*cell;const bg=$('clear').checked?'rgba(0,0,0,0)':$('bg').value;if(!$('clear').checked){ctx.fillStyle=bg;ctx.fillRect(0,0,width,height)}if(images.bg){ctx.save();ctx.globalAlpha=+$('bgAlpha').value/100;coverImage(ctx,images.bg,0,0,width,height);ctx.restore()}
+const bgColor=$('clear').checked?'rgba(0,0,0,0)':$('bg').value,fg=createPaint(ctx,ox,oy,n*cell,n*cell);const alpha=+$('opacity').value/100;const isFinder=(r,col)=>((r<7&&col<7)||(r<7&&col>=n-7)||(r>=n-7&&col<7));
+ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=fg;
+for(let r=0;r<n;r++)for(let col=0;col<n;col++){if(!qr.isDark(r,col)||isFinder(r,col))continue;const x=ox+col*cell,y=oy+r*cell;pathModule(ctx,x,y,cell,$('dot').value);if(images.dot){ctx.save();pathModule(ctx,x,y,cell,$('dot').value);ctx.clip();coverImage(ctx,images.dot,x,y,cell,cell);ctx.restore();if($('dotMode').value==='fill'){ctx.save();ctx.globalAlpha=+$('dark').value/100;pathModule(ctx,x,y,cell,$('dot').value);ctx.fillStyle='#000';ctx.fill();ctx.restore()}}else ctx.fill();}
+ctx.restore();
+const eyeFill=$('eyeGrad').checked?fg:$('ce').value;const underlay=makeCanvas(width,height);underlay.getContext('2d').drawImage(c,0,0);const eyes=[[0,0],[0,n-7],[n-7,0]];for(const [r,col] of eyes){const x=ox+col*cell,y=oy+r*cell;drawFinder(ctx,x,y,cell,$('eye').value,eyeFill,underlay);if(images.eye){ctx.save();ctx.beginPath();ctx.rect(x,y,7*cell,7*cell);ctx.clip();coverImage(ctx,images.eye,x,y,7*cell,7*cell);ctx.restore()}}
+if(images.logo){const L=side*(+$('ls').value/100),cx=width/2+side*(+$('logoX').value/100),cy=height/2+side*(+$('logoY').value/100),pad=cell*.45,w=L+pad*2;ctx.save();ctx.translate(cx,cy);ctx.rotate(+$('logoAngle').value*Math.PI/180);if($('logoPlate').checked){ctx.fillStyle=$('logoBg').value;ctx.beginPath();if($('shape').value==='circle')ctx.arc(0,0,w/2,0,Math.PI*2);else if($('shape').value==='round')ctx.roundRect(-w/2,-w/2,w,w,w*.15);else ctx.rect(-w/2,-w/2,w,w);ctx.fill();ctx.strokeStyle=$('logoBorder').value;ctx.lineWidth=Math.max(1,cell*.12);ctx.stroke()}ctx.beginPath();if($('shape').value==='circle')ctx.arc(0,0,L/2,0,Math.PI*2);else if($('shape').value==='round')ctx.roundRect(-L/2,-L/2,L,L,L*.14);else ctx.rect(-L/2,-L/2,L,L);ctx.clip();coverImage(ctx,images.logo,-L/2,-L/2,L,L);ctx.restore()}
+return c;}
+function toBinary(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return s}
+function encode(level,value){const bytes=new TextEncoder().encode(value),qr=new QR(0,LEVEL[level]);qr.addData(toBinary(bytes));qr.make();return qr}
+let currentQR=null,currentBlob=null,renderTimer=0,renderToken=0,latestPayload='',batchItems=[],batchCancel=false,scanStream=null,scanActive=false;
+function setStatus(text,kind=''){const el=$('status');el.textContent=text;el.className='status '+kind}
+function currentRisk(qr){const light=luminance($('clear').checked?'#ffffff':$('bg').value),dark=gradientStops.reduce((v,s)=>Math.min(v,luminance(s.color)),1),contrast=(Math.max(light,dark)+.05)/(Math.min(light,dark)+.05),risks=[];if(contrast<3)risks.push(t('riskContrast'));if(images.logo&&+$('ls').value>=18)risks.push(t('riskLogo'));if(images.dot&&$('dotMode').value==='stamp'||images.eye&&$('eyeMode').value==='stamp')risks.push(t('riskTexture'));if($('eye').value!=='square')risks.push(t('riskEye'));return risks}
+function refreshOutputs(){document.querySelectorAll('input[type=range]').forEach(el=>{const out=el.parentElement.querySelector('output');if(out)out.textContent=el.value+(['angle','logoAngle'].includes(el.id)?'°':['dotScale','opacity','dark','bgAlpha','ls'].includes(el.id)?'%':el.id==='tol'?'':'')})}
+function draw(){const token=++renderToken;clearTimeout(renderTimer);renderTimer=setTimeout(async()=>{const payload=$('text').value;if(!payload){$('cv').width=0;$('cv').height=0;setStatus(t('empty'),'bad');return}let qr;try{qr=encode($('ec').value,payload)}catch(e){$('cv').width=0;$('cv').height=0;setStatus(t('tooLong'),'bad');$('capacityInfo').textContent='';return}if(token!==renderToken)return;currentQR=qr;latestPayload=payload;const w=Math.max(128,Math.min(4096,Number($('outW').value)||1024)),h=Math.max(128,Math.min(4096,Number($('outH').value)||1024));const c=renderQR(qr,w,h),cv=$('cv');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(c,0,0);const data=await new Promise(resolve=>cv.toBlob(resolve,'image/png'));if(token!==renderToken)return;currentBlob=data;$('sizeInfo').textContent=`${w} × ${h} px · v${qr.typeNumber} · ${qr.getModuleCount()} × ${qr.getModuleCount()} modules · ${data?(data.size/1024).toFixed(1)+' KB':''}`;$('capacityInfo').textContent=`${t('capacity')} ${qr.typeNumber} · ${qr.getModuleCount()} × ${qr.getModuleCount()}`;const risks=currentRisk(qr);if(typeof BarcodeDetector!=='undefined'){try{const detector=new BarcodeDetector({formats:['qr_code']}),found=await detector.detect(cv);if(token!==renderToken)return;const valid=found.some(x=>x.rawValue===payload);setStatus((valid?t('decodeOK'):t('decodeFail'))+'\n'+(risks.length?risks.join('\n'):t('visualOnly')) ,valid&&!risks.length?'good':'warn')}catch{setStatus(risks.join('\n')||t('visualOnly'),'warn')}}else setStatus([t('noDecoder'),...risks,t('visualOnly')].join('\n'),'warn');addHistory(payload);},110)}
+function safeName(v){return String(v||'qrcode').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/^\.+|\.+$/g,'').slice(0,80)||'qrcode'}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function canvasBlob(canvas,type,quality){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Export failed')),type,quality))}
+function svgShape(x,y,s,shape){const a=s*(+$('dotScale').value/100),d=(s-a)/2;if(shape==='circle')return `<circle cx="${x+s/2}" cy="${y+s/2}" r="${a/2}"/>`;if(shape==='round')return `<rect x="${x+d}" y="${y+d}" width="${a}" height="${a}" rx="${a*.32}"/>`;if(shape==='diamond')return `<path d="M ${x+s/2} ${y+d} L ${x+s-d} ${y+s/2} L ${x+s/2} ${y+s-d} L ${x+d} ${y+s/2} Z"/>`;if(shape==='hex'){let p=[];for(let i=0;i<6;i++){let ang=Math.PI/3*i-Math.PI/6;p.push((x+s/2+Math.cos(ang)*a/2)+','+(y+s/2+Math.sin(ang)*a/2))}return `<polygon points="${p.join(' ')}"/>`}if(shape==='drop')return `<path d="M ${x+s/2} ${y+d} C ${x+s*.95} ${y+s*.35},${x+s*.8} ${y+s*.75},${x+s/2} ${y+s-d} C ${x+s*.2} ${y+s*.75},${x+s*.05} ${y+s*.35},${x+s/2} ${y+d} Z"/>`;return `<rect x="${x+d}" y="${y+d}" width="${a}" height="${a}"/>`}
+function svgFinder(x,y,cell,style){const s=7*cell;if(style==='circle')return `<circle cx="${x+3.5*cell}" cy="${y+3.5*cell}" r="${3.5*cell}"/><circle cx="${x+3.5*cell}" cy="${y+3.5*cell}" r="${2.45*cell}" fill="${$('clear').checked?'none':$('bg').value}"/><circle cx="${x+3.5*cell}" cy="${y+3.5*cell}" r="${1.5*cell}"/>`;const rx=style==='round'?1.1*cell:0;return `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${rx}"/><rect x="${x+cell}" y="${y+cell}" width="${5*cell}" height="${5*cell}" rx="${style==='round'?.8*cell:0}" fill="${$('clear').checked?'none':$('bg').value}"/><rect x="${x+2*cell}" y="${y+2*cell}" width="${3*cell}" height="${3*cell}" rx="${style==='round'?.55*cell:0}"/>`}
+function makeSVG(qr,w,h){const n=qr.getModuleCount(),q=Math.max(4,Math.min(16,+$('quiet').value||4)),side=Math.min(w,h),cell=side/(n+2*q),ox=(w-side)/2+q*cell,oy=(h-side)/2+q*cell,stops=[...gradientStops].sort((a,b)=>a.pos-b.pos);let defs='';if($('gtype').value!=='solid'){const typ=$('gtype').value==='radial'?'radialGradient':$('gtype').value==='conic'?'linearGradient':'linearGradient';defs=`<${typ} id="fg" x1="0%" y1="0%" x2="100%" y2="100%">${stops.map(s=>`<stop offset="${s.pos}%" stop-color="${s.color}"/>`).join('')}</${typ}>`;if(typ==='radialGradient')defs=defs.replace('x1="0%" y1="0%" x2="100%" y2="100%"','cx="50%" cy="50%" r="70%"')}const fill=$('gtype').value==='solid'?stops[0].color:'url(#fg)',bg=$('clear').checked?'none':$('bg').value;let parts=[`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${defs}</defs>`];if(bg!=='none')parts.push(`<rect width="100%" height="100%" fill="${bg}"/>`);if(images.bg){const uri=images.bg.toDataURL('image/png');parts.push(`<image href="${uri}" width="${w}" height="${h}" opacity="${+$('bgAlpha').value/100}" preserveAspectRatio="xMidYMid slice"/>`)}parts.push(`<g fill="${fill}" opacity="${+$('opacity').value/100}">`);const finder=(r,c)=>((r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7));for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c)&&!finder(r,c))parts.push(svgShape(ox+c*cell,oy+r*cell,cell,$('dot').value));parts.push('</g>');const eyeFill=$('eyeGrad').checked?fill:$('ce').value;for(const [r,c] of [[0,0],[0,n-7],[n-7,0]])parts.push(`<g fill="${eyeFill}">${svgFinder(ox+c*cell,oy+r*cell,cell,$('eye').value)}</g>`);if(images.logo){const L=side*(+$('ls').value/100),cx=w/2+side*(+$('logoX').value/100),cy=h/2+side*(+$('logoY').value/100),uri=images.logo.toDataURL('image/png'),shape=$('shape').value,clip=shape==='circle'?`<circle id="lc" cx="${cx}" cy="${cy}" r="${L/2}"/>`:`<rect id="lc" x="${cx-L/2}" y="${cy-L/2}" width="${L}" height="${L}" rx="${shape==='round'?L*.14:0}"/>`;parts.push(`<defs><clipPath id="logoClip">${clip}</clipPath></defs>`);if($('logoPlate').checked)parts.push(`<rect x="${cx-L*.56}" y="${cy-L*.56}" width="${L*1.12}" height="${L*1.12}" rx="${L*.12}" fill="${$('logoBg').value}" stroke="${$('logoBorder').value}"/>`);parts.push(`<image href="${uri}" x="${cx-L/2}" y="${cy-L/2}" width="${L}" height="${L}" preserveAspectRatio="xMidYMid slice" clip-path="url(#logoClip)" transform="rotate(${$('logoAngle').value} ${cx} ${cy})"/>`)}parts.push('</svg>');return new Blob([parts.join('')],{type:'image/svg+xml;charset=utf-8'})}
+async function saveFormat(format){if(!currentQR){setStatus(t('empty'),'bad');return}const w=Math.max(128,Math.min(4096,+$('outW').value||1024)),h=Math.max(128,Math.min(4096,+$('outH').value||1024)),name=safeName($('filename').value);if(format==='svg'){if(images.dot||images.eye)setStatus(t('exportHint'),'warn');download(makeSVG(currentQR,w,h),name+'.svg');return}const c=renderQR(currentQR,w,h);let type=format==='jpg'?'image/jpeg':format==='webp'?'image/webp':'image/png';if(format==='jpg'&&$('clear').checked){const b=makeCanvas(w,h),g=b.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(c,0,0);download(await canvasBlob(b,type,.94),name+'.jpg')}else download(await canvasBlob(c,type,.94),name+'.'+(format==='jpg'?'jpg':format))}
+$('savePng').onclick=()=>saveFormat('png');$('saveJpg').onclick=()=>saveFormat('jpg');$('saveWebp').onclick=()=>saveFormat('webp');$('saveSvg').onclick=()=>saveFormat('svg');$('copyImage').onclick=async()=>{try{const blob=await canvasBlob($('cv'),'image/png');if(!navigator.clipboard||!window.ClipboardItem)throw 0;await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);setStatus(t('copied'),'good')}catch{setStatus(t('copyFail'),'warn')}};$('copyText').onclick=async()=>{try{await navigator.clipboard.writeText($('text').value);setStatus(t('copied'),'good')}catch{setStatus(t('copyFail'),'warn')}};
+function printImages(items,title){const w=window.open('','_blank');if(!w){setStatus(t('printBlocked'),'warn');return}const body=items.map(x=>`<article><h2>${esc(x.name)}</h2><img src="${x.data}"/><p>${esc(x.payload||'')}</p></article>`).join('');w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px system-ui;margin:15mm}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10mm}article{text-align:center;break-inside:avoid}img{width:65mm;height:65mm;object-fit:contain}p{overflow-wrap:anywhere;font-size:9pt}@media print{button{display:none}}</style></head><body><div class="grid">${body}</div><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`);w.document.close()}
+$('printOne').onclick=()=>{if(!currentQR)return;printImages([{name:$('filename').value,payload:$('text').value,data:$('cv').toDataURL('image/png')}],'QR print')};
+// PNG / SVG output use the same QR matrix; ZIP batch archive uses uncompressed ZIP records.
+function crc32(bytes){let c=~0;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1)}return(~c)>>>0}
+function u16(n){return[n&255,(n>>>8)&255]}function u32(n){return[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
+function makeZip(entries){const local=[],central=[];let offset=0;for(const e of entries){const name=new TextEncoder().encode(e.name),data=e.data,crc=crc32(data),head=[0x50,0x4b,0x03,0x04,...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)],dir=[0x50,0x4b,0x01,0x02,...u16(20),...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset)];local.push(new Uint8Array([...head,...name]),data);central.push(new Uint8Array([...dir,...name]));offset+=head.length+name.length+data.length}const size=central.reduce((a,b)=>a+b.length,0),end=new Uint8Array([0x50,0x4b,0x05,0x06,...u16(0),...u16(0),...u16(entries.length),...u16(entries.length),...u32(size),...u32(offset),...u16(0)]);return new Blob([...local,...central,end],{type:'application/zip'})}
+function csvFirstColumn(line){let out='',quote=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&quote){out+='"';i++}else if(c==='"')quote=!quote;else if(c===','&&!quote)break;else out+=c}return out.trim()}
+$('batchFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>2*1024*1024){$('batchStatus').textContent=t('imageLimit');return}const text=await f.text();$('batchInput').value=/\.csv$/i.test(f.name)?text.split(/\r?\n/).map(csvFirstColumn).filter(Boolean).join('\n'):text};
+$('batchGo').onclick=async()=>{const list=$('batchInput').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!list.length)return;if(list.length>100){$('batchStatus').textContent=t('batchLimit');return}batchCancel=false;batchItems=[];$('batchGo').disabled=true;$('batchCancel').disabled=false;$('batchProgress').style.width='0%';$('batchResults').textContent='';const files=[],fail=[];for(let i=0;i<list.length;i++){if(batchCancel)break;try{const qr=encode($('ec').value,list[i]),c=renderQR(qr,512,512),fmt=$('batchFormat').value,b=fmt==='svg'?makeSVG(qr,512,512):await canvasBlob(c,'image/png');const name=safeName((list[i].match(/[a-z0-9_-]+/i)||['qr-'+(i+1)])[0]).slice(0,35)+'-'+String(i+1).padStart(3,'0')+'.'+fmt;files.push({name,data:new Uint8Array(await b.arrayBuffer())});let data;if(fmt==='svg'){data='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(await b.text())))}else data=c.toDataURL('image/png');batchItems.push({name,payload:list[i],data})}catch(e){fail.push({index:i+1,text:list[i],error:String(e.message||e)})}$('batchProgress').style.width=((i+1)/list.length*100)+'%';$('batchStatus').textContent=`${i+1}/${list.length} · ${t('done')}`;await new Promise(r=>setTimeout(r,0))}if(files.length&&!batchCancel)download(makeZip(files),safeName($('filename').value)+'-batch.zip');$('batchGo').disabled=false;$('batchCancel').disabled=true;$('printBatch').disabled=!batchItems.length;$('batchStatus').textContent=(batchCancel?t('batchCancelled'):t('batchDone'))+` · ${files.length} ${t('done')} · ${fail.length} ${t('failed')}`;if(fail.length)$('batchResults').textContent=fail.map(x=>`#${x.index}: ${x.error}`).join('\n')};$('batchCancel').onclick=()=>batchCancel=true;$('printBatch').onclick=()=>printImages(batchItems,'QR batch');
+// Scanner: browser-native BarcodeDetector only; it never follows a decoded URL.
+let lastScan='';function showScan(v){lastScan=v;$('scanResult').textContent=v;$('copyScan').disabled=!v}
+async function decodeCanvas(c){if(typeof BarcodeDetector==='undefined')throw new Error('unsupported');const detector=new BarcodeDetector({formats:['qr_code']}),result=await detector.detect(c);if(!result.length)throw new Error('none');showScan(result.map(x=>x.rawValue).join('\n'))}
+$('scanFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(typeof BarcodeDetector==='undefined')throw new Error('unsupported');if(f.size>12*1024*1024)throw new Error('limit');const img=await createImageBitmap(f),c=makeCanvas(img.width,img.height);c.getContext('2d').drawImage(img,0,0);img.close?.();await decodeCanvas(c)}catch(err){showScan(err.message==='unsupported'?t('scanUnsupported'):err.message==='none'?t('noQR'):t('badImage'))}};
+$('startCamera').onclick=async()=>{try{if(typeof BarcodeDetector==='undefined')throw new Error('unsupported');scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('video').srcObject=scanStream;$('video').hidden=false;await $('video').play();scanActive=true;$('startCamera').disabled=true;$('stopCamera').disabled=false;const detector=new BarcodeDetector({formats:['qr_code']});const loop=async()=>{if(!scanActive)return;try{const r=await detector.detect($('video'));if(r.length)showScan(r.map(x=>x.rawValue).join('\n'))}catch{}requestAnimationFrame(loop)};loop()}catch(e){showScan(e.message==='unsupported'?t('scanUnsupported'):t('cameraSecure'))}};
+function stopCamera(){scanActive=false;if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;$('video').srcObject=null;$('video').hidden=true;$('startCamera').disabled=false;$('stopCamera').disabled=true}
+$('stopCamera').onclick=stopCamera;window.addEventListener('pagehide',stopCamera);$('copyScan').onclick=async()=>{try{await navigator.clipboard.writeText(lastScan);$('scanResult').textContent=t('copied')}catch{$('scanResult').textContent=t('copyFail')}};
+const CONFIG_IDS=['ec','quiet','dot','dotScale','eye','ce','eyeGrad','gtype','angle','gradientRepeat','opacity','dotMode','eyeMode','dark','dotCut','eyeCut','logoCut','tol','bg','clear','bgAlpha','bgCut','ls','logoX','logoY','logoAngle','shape','logoPlate','logoBg','logoBorder','outW','outH','filename'];
+function getConfig(){const values={};for(const id of CONFIG_IDS){const e=$(id);values[id]=e.type==='checkbox'?e.checked:e.value}values.gradientStops=gradientStops;values.contentType=$('contentType').value;return{app:'offline-qr-studio',version:1,values}}
+function applyConfig(obj){if(!obj||obj.app!=='offline-qr-studio'||obj.version!==1||!obj.values||typeof obj.values!=='object')throw Error('invalid');for(const id of CONFIG_IDS){if(!(id in obj.values))continue;const e=$(id),v=obj.values[id];if(e.type==='checkbox'){if(typeof v==='boolean')e.checked=v}else if(e.type==='number'||e.type==='range'){const n=Number(v),min=Number(e.min||-Infinity),max=Number(e.max||Infinity);if(Number.isFinite(n))e.value=Math.max(min,Math.min(max,n))}else if(typeof v==='string'&&v.length<300)e.value=v}if(['url','text','wifi','vcard','email','phone','sms','location','event','whatsapp','custom'].includes(obj.values.contentType))$('contentType').value=obj.values.contentType;if(Array.isArray(obj.values.gradientStops)&&obj.values.gradientStops.length>=2&&obj.values.gradientStops.length<=6&&obj.values.gradientStops.every(s=>/^#[0-9a-f]{6}$/i.test(s.color)&&Number.isFinite(+s.pos)&&+s.pos>=0&&+s.pos<=100))gradientStops=obj.values.gradientStops.map(s=>({color:s.color,pos:+s.pos}));renderStops();buildContentFields();refreshOutputs();draw()}
+function loadPresets(){try{return JSON.parse(localStorage.getItem('qrPresets')||'[]')}catch{return[]}}function renderPresets(){const box=$('presetList');if(!box)return;box.replaceChildren();for(const [i,p] of loadPresets().entries()){const row=document.createElement('div');row.className='list-item';const name=document.createElement('strong');name.textContent=p.name;const actions=document.createElement('div');actions.className='actions';for(const [label,fn] of [[LANG===0?'加载':LANG===1?'Load':'読込',()=>applyConfig(p.config)],[LANG===0?'删除':LANG===1?'Delete':'削除',()=>{const a=loadPresets();a.splice(i,1);localStorage.setItem('qrPresets',JSON.stringify(a));renderPresets()}]]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;actions.append(b)}row.append(name,actions);box.append(row)}}
+$('savePreset').onclick=()=>{const name=$('presetName').value.trim();if(!name)return;const a=loadPresets().filter(p=>p.name!==name);a.unshift({name,config:getConfig()});localStorage.setItem('qrPresets',JSON.stringify(a.slice(0,30)));renderPresets();setStatus(t('saved'),'good')};$('exportConfig').onclick=()=>download(new Blob([JSON.stringify(getConfig(),null,2)],{type:'application/json'}),safeName($('presetName').value||'qr-config')+'.json');$('importConfigBtn').onclick=()=>$('configFile').click();$('configFile').onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());applyConfig(obj);setStatus(t('saved'),'good')}catch{setStatus(t('settingsInvalid'),'bad')}e.target.value=''};
+$('reset').onclick=()=>{try{localStorage.removeItem('qrPresets')}catch{}location.reload()};$('resetDesign').onclick=()=>{const defaults={dot:'square',dotScale:92,eye:'square',ce:'#000000',eyeGrad:false,gtype:'solid',angle:45,gradientRepeat:1,opacity:100,dotMode:'fill',eyeMode:'fill',dark:30,bg:'#ffffff',clear:false,bgAlpha:25,ls:18,logoX:0,logoY:0,logoAngle:0,shape:'round',logoPlate:true,logoBg:'#ffffff',logoBorder:'#dddddd',outW:1024,outH:1024,quiet:4,ec:'M'};for(const [k,v] of Object.entries(defaults))$(k).type==='checkbox'?$(k).checked=v:$(k).value=v;gradientStops=[{color:'#171717',pos:0},{color:'#777777',pos:100}];renderStops();draw()};
+function addHistory(value){try{const arr=JSON.parse(localStorage.getItem('qrHistory')||'[]');if(arr[0]?.value===value)return;arr.unshift({value,time:Date.now()});localStorage.setItem('qrHistory',JSON.stringify(arr.slice(0,30)));}catch{}renderHistory()}
+function renderHistory(){const box=$('historyList');if(!box)return;box.replaceChildren();let arr=[];try{arr=JSON.parse(localStorage.getItem('qrHistory')||'[]')}catch{}const q=($('historySearch')?.value||'').toLowerCase();arr.filter(x=>x.value.toLowerCase().includes(q)).slice(0,15).forEach(x=>{const row=document.createElement('div');row.className='list-item';const span=document.createElement('span');span.textContent=x.value.slice(0,180);const b=document.createElement('button');b.textContent=LANG===0?'使用':LANG===1?'Use':'使用';b.onclick=()=>{$('contentType').value='custom';buildContentFields();$('text').value=x.value;draw()};row.append(span,b);box.append(row)})}
+$('historySearch').oninput=renderHistory;$('clearHistory').onclick=()=>{localStorage.removeItem('qrHistory');renderHistory()};
+$('randomDesign').onclick=()=>{const shapes=['square','round','circle','diamond','hex','drop'];$('dot').value=shapes[Math.floor(Math.random()*shapes.length)];$('eye').value=Math.random()>.55?'round':'square';$('gtype').value=['solid','linear','radial','conic'][Math.floor(Math.random()*4)];const palettes=[['#111111','#5a5a5a'],['#132b3a','#507a8a'],['#33224e','#9276b5'],['#174a36','#6f9b76'],['#4a2525','#a35c50']];const p=palettes[Math.floor(Math.random()*palettes.length)];gradientStops=[{color:p[0],pos:0},{color:p[1],pos:100}];renderStops();$('eyeGrad').checked=false;$('opacity').value=100;$('ec').value='H';draw()};
+// UI events, debounce redraw; no remote requests are made by this page.
+for(const el of document.querySelectorAll('#rightCol input,#rightCol select')){if(el.type==='file')continue;el.addEventListener('input',()=>{if(el.id==='dotCut'&&rawImages.dot)prepareImage('dot');if(el.id==='eyeCut'&&rawImages.eye)prepareImage('eye');if(el.id==='logoCut'&&rawImages.logo)prepareImage('logo');if(el.id==='bgCut'&&rawImages.bg)prepareImage('bg');if(el.id==='tol')for(const k of ['dot','eye','bg','logo'])if(rawImages[k])prepareImage(k);refreshOutputs();draw()})}
+for(const el of ['ec','quiet','outW','outH'])$(el).addEventListener('input',draw);
+translate();refreshOutputs();renderStops();buildContentFields();draw();
+// Workspace navigation: separate making, batch, scan and saved presets into focused screens.
+function switchWorkspace(name){
+const valid=['create','batch','scan','library'];
+if(!valid.includes(name))name='create';
+document.querySelectorAll('.workspace').forEach(el=>el.classList.toggle('is-active',el.id==='view-'+name));
+document.querySelectorAll('.workspace-nav [data-view]').forEach(el=>el.classList.toggle('is-active',el.dataset.view===name));
+try{localStorage.setItem('qrWorkspace',name)}catch{}
+if(name==='library'){renderPresets();renderHistory()}
+if(name==='create')draw();
+window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+document.querySelectorAll('.workspace-nav [data-view]').forEach(btn=>btn.addEventListener('click',()=>switchWorkspace(btn.dataset.view)));
+try{const savedWorkspace=localStorage.getItem('qrWorkspace');if(savedWorkspace)switchWorkspace(savedWorkspace)}catch{}
+</script>
+</body>
+</html>
